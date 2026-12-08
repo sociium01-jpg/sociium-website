@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Swiper from "swiper";
 import { Navigation } from "swiper/modules";
-import { ArrowLeft, ArrowRight, Check, Play, X } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { ArrowLeft, ArrowRight, Check, Play } from "lucide-react";
 import { DOCTOR_SHORTS, type ServiceInterest } from "../data/sociiumData";
+import { Tilt3DCard } from "./Tilt3DCard";
+import { YouTubeEmbedFrame } from "./YouTubeEmbedFrame";
 import type { LightboxMedia } from "./VideoLightboxModal";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 type ReelFilter = "All Reels" | "Pediatrics" | "Aesthetics & Dental" | "Doctor Insights";
 
@@ -33,6 +40,8 @@ export function DoctorReelsSection({
     null
   );
   const [reelFilter, setReelFilter] = useState<ReelFilter>("All Reels");
+  const sectionRef = useRef<HTMLElement>(null);
+  const batchPreviewRef = useRef<HTMLDivElement>(null);
   const swiperRef = useRef<HTMLDivElement>(null);
   const swiperInstance = useRef<Swiper | null>(null);
   const prevRef = useRef<HTMLButtonElement>(null);
@@ -44,6 +53,32 @@ export function DoctorReelsSection({
       (short) => getReelCategory(short.speaker) === reelFilter
     );
   }, [reelFilter]);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 768px)", () => {
+        if (!batchPreviewRef.current) return;
+        gsap.fromTo(
+          batchPreviewRef.current,
+          { yPercent: 6 },
+          {
+            yPercent: -6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: batchPreviewRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.7,
+            },
+          }
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   useEffect(() => {
     if (!swiperRef.current) return;
@@ -70,6 +105,7 @@ export function DoctorReelsSection({
   return (
     <section
       id="doctor-reels"
+      ref={sectionRef}
       className="overflow-hidden border-t border-white/10 bg-[#030507] py-12 sm:py-16 lg:py-28"
     >
       <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
@@ -85,7 +121,7 @@ export function DoctorReelsSection({
             <p className="mt-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-3 sm:text-sm lg:text-base">
               Real vertical YouTube Shorts filmed with specialists on{" "}
               <strong className="text-white">Clinical Coffee</strong>. Tap any reel to
-              play it right here or expand fullscreen.
+              play immediately or expand fullscreen.
             </p>
           </div>
 
@@ -148,25 +184,15 @@ export function DoctorReelsSection({
                 return (
                   <div key={short.id} className="swiper-slide">
                     <div className="flex flex-col gap-2.5 sm:gap-3.5">
-                      <div className="group relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14]">
+                      <Tilt3DCard className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14] hover:border-[#67c7f2]/55">
                         {isPlayingInline ? (
-                          <div className="relative h-full w-full">
-                            <iframe
-                              className="h-full w-full"
-                              src={`https://www.youtube-nocookie.com/embed/${short.youtubeId}?autoplay=1&rel=0&playsinline=1`}
-                              title={short.topic}
-                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                              allowFullScreen
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setActiveInlineShortId(null)}
-                              aria-label={`Close ${short.speaker} reel player`}
-                              className="app-tap absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#030507]/85 text-white backdrop-blur-md hover:border-[#67c7f2]"
-                            >
-                              <X className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                          </div>
+                          <YouTubeEmbedFrame
+                            youtubeId={short.youtubeId}
+                            title={short.topic}
+                            onClose={() => setActiveInlineShortId(null)}
+                            closeLabel={`Close ${short.speaker} reel player`}
+                            compact
+                          />
                         ) : (
                           <>
                             <img
@@ -194,7 +220,7 @@ export function DoctorReelsSection({
                               </span>
                             </button>
 
-                            <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2 sm:bottom-3 sm:left-3 sm:right-3">
+                            <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-end justify-between gap-2 sm:bottom-3 sm:left-3 sm:right-3">
                               <p className="line-clamp-2 pb-1 text-left text-[11px] font-medium leading-snug text-white sm:text-xs">
                                 {short.topic}
                               </p>
@@ -219,7 +245,7 @@ export function DoctorReelsSection({
                             </div>
                           </>
                         )}
-                      </div>
+                      </Tilt3DCard>
 
                       {/* Creator Attribution Row below reel */}
                       <div className="flex items-center gap-2.5 px-0.5 sm:gap-3 sm:px-1">
@@ -243,7 +269,7 @@ export function DoctorReelsSection({
           </div>
         </div>
 
-        {/* Poddster .explain "Pro video editing & Doctor Reel Shoot" split section (2-col from md+) */}
+        {/* Pro video editing & Doctor Reel Shoot split section with Parallax */}
         <div className="mt-12 grid grid-cols-1 items-center gap-8 border-t border-white/15 pt-10 md:grid-cols-2 md:gap-10 lg:mt-24 lg:gap-14 lg:pt-16">
           <div className="flex flex-col gap-5 sm:gap-6 lg:gap-7">
             <h3 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-5xl">
@@ -292,40 +318,42 @@ export function DoctorReelsSection({
             </div>
           </div>
 
-          {/* Right Loop Video Card with Poddster's Watch Video frosted pill */}
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14] lg:min-h-[460px]">
-            <video
-              src="/sociium-brand-journey.mp4"
-              poster="/clinical-coffee-studio.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              aria-label="Doctor reel production and editing showcase"
-              className="h-full w-full object-cover"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507]/70 via-transparent to-transparent"
-            />
-            <button
-              type="button"
-              onClick={() =>
-                onPlayMedia({
-                  kind: "mp4",
-                  src: "/sociium-brand-journey.mp4",
-                  title: "SOCIIUM Studio Production & Editing Reel",
-                  subtitle: "Batch reel shoots, editing, and brand storytelling",
-                })
-              }
-              className="app-tap absolute bottom-4 right-4 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/20 bg-[#030507]/75 py-1 pl-4 pr-1.5 text-xs font-medium text-white backdrop-blur-xl transition hover:border-[#67c7f2] sm:bottom-5 sm:right-5 sm:gap-3 sm:pl-5 sm:text-sm"
-            >
-              <span>Watch preview</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#030507] sm:h-9 sm:w-9">
-                <Play className="ml-0.5 h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" aria-hidden="true" />
-              </span>
-            </button>
+          {/* Right Loop Video Card with Parallax & Frosted Glass Pill */}
+          <div ref={batchPreviewRef}>
+            <Tilt3DCard className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14] lg:min-h-[460px]">
+              <video
+                src="/sociium-brand-journey.mp4"
+                poster="/clinical-coffee-studio.jpg"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label="Doctor reel production and editing showcase"
+                className="h-full w-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507]/70 via-transparent to-transparent"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  onPlayMedia({
+                    kind: "mp4",
+                    src: "/sociium-brand-journey.mp4",
+                    title: "SOCIIUM Studio Production & Editing Reel",
+                    subtitle: "Batch reel shoots, editing, and brand storytelling",
+                  })
+                }
+                className="app-tap absolute bottom-4 right-4 z-10 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/20 bg-[#030507]/75 py-1 pl-4 pr-1.5 text-xs font-medium text-white backdrop-blur-xl transition hover:border-[#67c7f2] sm:bottom-5 sm:right-5 sm:gap-3 sm:pl-5 sm:text-sm"
+              >
+                <span>Watch preview</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#030507] sm:h-9 sm:w-9">
+                  <Play className="ml-0.5 h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" aria-hidden="true" />
+                </span>
+              </button>
+            </Tilt3DCard>
           </div>
         </div>
       </div>

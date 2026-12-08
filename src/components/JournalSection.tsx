@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { JOURNAL_ARTICLES, type JournalArticle } from "../data/journalData";
+import { Tilt3DCard } from "./Tilt3DCard";
+import { observeRevealGroup } from "../utils/revealOnView";
 
 type JournalFilter = "All" | "Podcasts" | "AI & Film" | "Growth & Ops";
 
@@ -25,15 +27,24 @@ interface JournalSectionProps {
 
 export function JournalSection({ onSelectArticle }: JournalSectionProps) {
   const [filter, setFilter] = useState<JournalFilter>("All");
+  const journalRef = useRef<HTMLElement>(null);
 
   const visibleArticles = useMemo(
     () => JOURNAL_ARTICLES.filter((a) => matchesJournalFilter(a, filter)),
     [filter]
   );
 
+  useEffect(() => {
+    return observeRevealGroup(journalRef.current, ".journal-card-anim", {
+      y: 20,
+      stagger: 0.07,
+    });
+  }, []);
+
   return (
     <section
       id="journal"
+      ref={journalRef}
       aria-labelledby="journal-heading"
       className="border-t border-white/15 bg-[#030507] py-12 sm:py-16 lg:py-28"
     >
@@ -95,50 +106,54 @@ export function JournalSection({ onSelectArticle }: JournalSectionProps) {
           })}
         </div>
 
-        {/* Horizontal Swipeable Deck on Mobile, 2-col on Tablet, 3-col Editorial Grid on Desktop */}
+        {/* Horizontal Swipeable Deck on Mobile, 2-col on Tablet, 3-col Interactive 3D Grid on Desktop */}
         <div className="-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 no-scrollbar md:mx-0 md:mt-8 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:mt-10 lg:grid-cols-3">
           {visibleArticles.map((article, idx) => (
-            <button
+            <Tilt3DCard
               key={article.slug}
-              type="button"
-              onClick={() => onSelectArticle(article)}
-              className={`app-tap group flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/15 bg-[#070b11] text-left transition duration-300 hover:-translate-y-1 hover:border-[#67c7f2]/60 md:w-auto md:rounded-none ${
+              className={`journal-card-anim w-[84%] shrink-0 snap-start overflow-hidden rounded-xl border border-white/15 bg-[#070b11] hover:border-[#67c7f2]/60 md:w-auto md:rounded-none ${
                 idx === 0 && visibleArticles.length > 2 ? "md:col-span-2" : ""
               }`}
             >
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0b0f14]">
-                <img
-                  src={article.cover}
-                  alt={article.coverAlt}
-                  width={1536}
-                  height={1024}
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b11]/80 via-transparent to-transparent"
-                />
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-4 sm:p-5 lg:p-6">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#67c7f2]">
-                    {article.issueNumber} · {article.category} · {article.readTime}
-                  </span>
-                  <h3 className="mt-2 font-editorial text-lg font-normal leading-snug text-white sm:mt-3 sm:text-xl lg:text-2xl">
-                    {article.title}
-                  </h3>
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-2.5 sm:text-sm">
-                    {article.excerpt}
-                  </p>
+              <button
+                type="button"
+                onClick={() => onSelectArticle(article)}
+                className="app-tap flex h-full w-full flex-col text-left"
+              >
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0b0f14]">
+                  <img
+                    src={article.cover}
+                    alt={article.coverAlt}
+                    width={1536}
+                    height={1024}
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b11]/80 via-transparent to-transparent"
+                  />
                 </div>
 
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-white group-hover:text-[#67c7f2] sm:mt-5">
-                  Read story
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-              </div>
-            </button>
+                <div className="flex flex-1 flex-col justify-between p-4 sm:p-5 lg:p-6">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#67c7f2]">
+                      {article.issueNumber} · {article.category} · {article.readTime}
+                    </span>
+                    <h3 className="mt-2 font-editorial text-lg font-normal leading-snug text-white sm:mt-3 sm:text-xl lg:text-2xl">
+                      {article.title}
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-2.5 sm:text-sm">
+                      {article.excerpt}
+                    </p>
+                  </div>
+
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-white group-hover:text-[#67c7f2] sm:mt-5">
+                    Read story
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </button>
+            </Tilt3DCard>
           ))}
         </div>
       </div>

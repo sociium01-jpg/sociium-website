@@ -74,7 +74,10 @@ export function App() {
 
       <main>
         {/* 1. Studio Hero */}
-        <HeroSection onBookClick={handleBookClick} />
+        <HeroSection
+          onBookClick={handleBookClick}
+          onPlayMedia={setActiveMedia}
+        />
 
         {/* 2. Rotating Capabilities ("We help you create Podcasts / Doctor Reels / Medical Brands...") */}
         <RotatingCreateSection />

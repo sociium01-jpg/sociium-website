@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { X, ExternalLink } from "lucide-react";
+import { YouTubeEmbedFrame } from "./YouTubeEmbedFrame";
 
 export type LightboxMedia =
   | {
@@ -59,7 +60,7 @@ export function VideoLightboxModal({ media, onClose }: VideoLightboxModalProps) 
       }}
     >
       <div
-        className={`relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/20 bg-[#0b0f14] shadow-2xl ${
+        className={`liquid-glass relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/20 shadow-2xl ${
           isPortrait ? "max-w-[400px]" : "max-w-5xl"
         }`}
       >
@@ -80,7 +81,7 @@ export function VideoLightboxModal({ media, onClose }: VideoLightboxModalProps) 
                 href={media.externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs font-medium text-white transition hover:border-[#67c7f2] hover:text-[#67c7f2]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs font-medium text-white transition hover:border-[#67c7f2] hover:text-[#67c7f2]"
               >
                 YouTube
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -104,12 +105,10 @@ export function VideoLightboxModal({ media, onClose }: VideoLightboxModalProps) 
           }`}
         >
           {media.kind === "youtube" ? (
-            <iframe
-              className="h-full w-full"
-              src={`https://www.youtube-nocookie.com/embed/${media.youtubeId}?autoplay=1&rel=0&playsinline=1`}
+            <YouTubeEmbedFrame
+              youtubeId={media.youtubeId}
               title={media.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
+              compact={isPortrait}
             />
           ) : (
             <video

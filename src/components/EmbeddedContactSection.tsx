@@ -88,9 +88,13 @@ export function EmbeddedContactSection({
   return (
     <section
       id="contact-form"
-      className="border-t border-white/15 bg-[#030507] py-12 sm:py-16 lg:py-28"
+      className="relative overflow-hidden border-t border-white/15 bg-[#030507] py-12 sm:py-16 lg:py-28"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
+      <div
+        aria-hidden="true"
+        className="cyan-glow-radial pointer-events-none absolute -bottom-24 right-0 h-[360px] w-[360px] rounded-full opacity-45"
+      />
+      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[0.86fr_1.14fr] md:items-start md:gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           {/* Left: Compact Info Grid on Phone, Full Pill Stack on Tablet/Desktop */}
           <div>
@@ -159,8 +163,8 @@ export function EmbeddedContactSection({
             </div>
           </div>
 
-          {/* Right: App-Interactive Dark Embedded Inquiry Form */}
-          <div className="rounded-2xl border border-white/15 bg-[#0b0f14] p-4 shadow-2xl sm:rounded-3xl sm:p-7 lg:p-9">
+          {/* Right: Liquid Glass Interactive Inquiry Form */}
+          <div className="liquid-glass rounded-2xl border border-white/20 p-4 shadow-2xl sm:rounded-3xl sm:p-7 lg:p-9">
             {submitted ? (
               <div className="flex flex-col items-start gap-4 py-4 sm:py-6">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-r from-[#0a6da3] to-[#149bdd] text-white sm:h-14 sm:w-14">

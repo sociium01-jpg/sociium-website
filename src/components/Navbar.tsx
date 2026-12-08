@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import type { ServiceInterest } from "../data/sociiumData";
 
@@ -9,6 +9,25 @@ interface NavbarProps {
 export function Navbar({ onBookClick }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showsOpen, setShowsOpen] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const bar = progressRef.current;
+      if (!bar) return;
+      const docH =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+      bar.style.transform = `scaleX(${pct.toFixed(4)})`;
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -44,9 +63,9 @@ export function Navbar({ onBookClick }: NavbarProps) {
           <div className="marquee-track flex items-center gap-8">
             {Array.from({ length: 8 }).map((_, idx) => (
               <span key={idx} className="inline-flex items-center gap-4 whitespace-nowrap px-2">
-                <span>Clinical Coffee Podcast (21.6K+ Subscribers)</span>
+                <span>Clinical Coffee Podcast (30.6K+ Subscribers · 19.3L+ Views)</span>
                 <span aria-hidden="true">→</span>
-                <span>The Business Couch Show</span>
+                <span>The Business Couch Show (16.3K+ Subscribers)</span>
                 <span aria-hidden="true">→</span>
                 <span>Doctor Reel Shoots &amp; Medical Branding</span>
                 <span aria-hidden="true">→</span>
@@ -276,6 +295,16 @@ export function Navbar({ onBookClick }: NavbarProps) {
             </div>
           </nav>
         )}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-transparent"
+        >
+          <div
+            ref={progressRef}
+            className="h-full w-full origin-left bg-gradient-to-r from-[#149bdd] via-[#67c7f2] to-[#ffffff]"
+            style={{ transform: "scaleX(0)" }}
+          />
+        </div>
       </header>
     </>
   );

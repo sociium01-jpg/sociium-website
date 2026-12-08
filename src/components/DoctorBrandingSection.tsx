@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import Swiper from "swiper";
 import { Navigation, Scrollbar } from "swiper/modules";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { ArrowDown, ArrowUp, ChevronDown, Play, Quote } from "lucide-react";
 import {
   DOCTOR_BRANDING_SERVICES,
@@ -8,7 +11,11 @@ import {
   WORKFLOW_STEPS,
   type ServiceInterest,
 } from "../data/sociiumData";
+import { Tilt3DCard } from "./Tilt3DCard";
 import type { LightboxMedia } from "./VideoLightboxModal";
+import { observeRevealGroup } from "../utils/revealOnView";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface DoctorBrandingSectionProps {
   onBookClick: (interest: ServiceInterest) => void;
@@ -23,10 +30,40 @@ export function DoctorBrandingSection({
   const wideCard = DOCTOR_BRANDING_SERVICES.find((c) => c.isWide);
   const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
 
+  const brandingRef = useRef<HTMLElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
   const scrollbarRef = useRef<HTMLDivElement>(null);
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    return observeRevealGroup(brandingRef.current, ".branding-card-anim", {
+      y: 22,
+      stagger: 0.08,
+    });
+  }, []);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 768px)", () => {
+        gsap.to(".wide-parallax-mid", {
+          yPercent: -10,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".wide-parallax-anchor",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: brandingRef }
+  );
 
   useEffect(() => {
     if (!spotlightRef.current) return;
@@ -53,6 +90,7 @@ export function DoctorBrandingSection({
       {/* 1. Social Media & Branding for Doctors */}
       <section
         id="doctor-branding"
+        ref={brandingRef}
         className="border-t border-white/10 bg-[#030507] py-12 sm:py-16 lg:py-28"
       >
         <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
@@ -69,41 +107,46 @@ export function DoctorBrandingSection({
             </p>
           </div>
 
-          {/* Horizontal Snap Deck on Mobile, 2-col on Tablet, 3-col on Desktop */}
+          {/* Horizontal Snap Deck on Mobile, 2-col on Tablet, 3-col Interactive 3D Grid on Desktop */}
           <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 no-scrollbar md:mx-0 md:mt-10 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:mt-14 lg:grid-cols-3">
             {regularCards.map((card) => (
-              <article
+              <Tilt3DCard
                 key={card.id}
-                className="group flex w-[82%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] p-4 transition duration-300 hover:border-[#67c7f2]/45 sm:p-5 md:w-auto md:p-6"
+                className="branding-card-anim flex w-[82%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] p-4 hover:border-[#67c7f2]/55 sm:p-5 md:w-auto md:p-6"
               >
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#67c7f2] sm:text-xs">
-                    {card.eyebrow}
-                  </span>
-                  <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-white sm:mt-2 sm:text-xl lg:text-2xl">
-                    {card.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-3 sm:text-sm">
-                    {card.description}
-                  </p>
-                </div>
+                <article className="flex h-full flex-col justify-between">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#67c7f2] sm:text-xs">
+                      {card.eyebrow}
+                    </span>
+                    <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-white sm:mt-2 sm:text-xl lg:text-2xl">
+                      {card.title}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-3 sm:text-sm">
+                      {card.description}
+                    </p>
+                  </div>
 
-                <div className="mt-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 md:mt-6">
-                  <img
-                    src={card.image}
-                    alt={card.imageAlt}
-                    width={1200}
-                    height={750}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
-                </div>
-              </article>
+                  <div className="mt-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 md:mt-6">
+                    <img
+                      src={card.image}
+                      alt={card.imageAlt}
+                      width={1200}
+                      height={750}
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                </article>
+              </Tilt3DCard>
             ))}
           </div>
 
-          {/* Wide Anchor Card */}
+          {/* Wide Anchor Card with Liquid Glass Glow & Scroll Parallax Strip */}
           {wideCard && (
-            <article className="mt-4 grid grid-cols-1 items-center gap-5 overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] p-4 sm:p-6 md:mt-6 md:grid-cols-[0.95fr_1.05fr] lg:grid-cols-[0.9fr_1.1fr] lg:gap-6 lg:p-8">
+            <Tilt3DCard
+              maxTiltDeg={2.2}
+              className="wide-parallax-anchor liquid-glass mt-4 grid grid-cols-1 items-center gap-5 overflow-hidden rounded-2xl border border-white/15 p-4 sm:p-6 md:mt-6 md:grid-cols-[0.95fr_1.05fr] lg:grid-cols-[0.9fr_1.1fr] lg:gap-6 lg:p-8"
+            >
               <div className="flex flex-col items-start gap-3 sm:gap-4">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#67c7f2] sm:text-xs">
                   {wideCard.eyebrow}
@@ -111,7 +154,7 @@ export function DoctorBrandingSection({
                 <h3 className="font-display text-xl font-semibold text-white sm:text-2xl lg:text-3xl">
                   {wideCard.title}
                 </h3>
-                <p className="text-xs leading-relaxed text-[#b0bac5] sm:text-sm lg:text-base">
+                <p className="text-xs leading-relaxed text-[#c6d0db] sm:text-sm lg:text-base">
                   {wideCard.description}
                 </p>
                 <button
@@ -131,38 +174,38 @@ export function DoctorBrandingSection({
               </div>
 
               <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-                <div className="aspect-[4/5] overflow-hidden rounded-xl border border-white/10">
+                <div className="aspect-[4/5] overflow-hidden rounded-xl border border-white/15">
                   <img
                     src="/clinical-coffee-studio.jpg"
                     alt="Clinical Coffee studio recording"
                     loading="lazy"
                     width={900}
                     height={1125}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
                 </div>
-                <div className="aspect-[4/5] overflow-hidden rounded-xl border border-white/10">
+                <div className="wide-parallax-mid aspect-[4/5] overflow-hidden rounded-xl border border-white/15">
                   <img
                     src="/founder-aravind-menon.jpg"
                     alt="Studio direction session"
                     loading="lazy"
                     width={900}
                     height={1125}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
                 </div>
-                <div className="aspect-[4/5] overflow-hidden rounded-xl border border-white/10">
+                <div className="aspect-[4/5] overflow-hidden rounded-xl border border-white/15">
                   <img
                     src="/business-couch-suit.jpg"
                     alt="Multi-camera podcast studio"
                     loading="lazy"
                     width={900}
                     height={1125}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
                 </div>
               </div>
-            </article>
+            </Tilt3DCard>
           )}
         </div>
       </section>
