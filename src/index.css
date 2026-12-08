@@ -1,0 +1,290 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+@import "swiper/css";
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/roboto-latin.woff2") format("woff2");
+}
+
+:root {
+  --sociium-bg: #030507;
+  --sociium-surface: #0b0f14;
+  --sociium-surface-2: #121821;
+  --sociium-dark-card: #16181c;
+  --sociium-dark-input: #0e1014;
+  --sociium-border: rgba(255, 255, 255, 0.16);
+  --sociium-border-strong: rgba(255, 255, 255, 0.28);
+  --sociium-text: #ffffff;
+  --sociium-muted: #b0bac5;
+  --sociium-cyan: #149bdd;
+  --sociium-cyan-deep: #0b6fa4;
+  --sociium-cyan-bright: #67c7f2;
+  --sociium-light-bg: #ffffff;
+  --sociium-light-ink: #030507;
+  --sociium-light-muted: #4b5563;
+}
+
+@layer base {
+  html {
+    background-color: var(--sociium-bg);
+    color: var(--sociium-text);
+    font-family: "Roboto", system-ui, -apple-system, sans-serif;
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--sociium-bg);
+    color: var(--sociium-text);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: "Geist", system-ui, sans-serif;
+  }
+
+  .font-editorial {
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sociium-cyan-bright);
+    outline-offset: 3px;
+  }
+}
+
+/* Poddster-inspired Cyan Ticker & Sliding Pill CTAs */
+.sociium-ticker-bg {
+  background: linear-gradient(90deg, #0b6fa4 0%, #149bdd 50%, #0b6fa4 100%);
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-track-slow {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll 46s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track-slow {
+  animation-play-state: paused;
+}
+
+/* Signature Poddster sliding hover button adapted to SOCIIUM Cyan */
+.btn-slide {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9999px;
+  font-family: "Geist", system-ui, sans-serif;
+  font-weight: 600;
+  transition: transform 0.25s ease, background 0.3s ease, border-color 0.25s ease;
+}
+
+.btn-slide-cyan {
+  background: linear-gradient(90deg, #0a6da3 0%, #1084c0 100%);
+  color: #ffffff;
+}
+
+.btn-slide-cyan:hover {
+  background: linear-gradient(90deg, #1084c0 0%, #0a6da3 100%);
+  transform: translateY(-1px);
+}
+
+.btn-slide-white {
+  background: #ffffff;
+  color: #030507;
+}
+
+.btn-slide-white:hover {
+  background: #e9f6fd;
+  transform: translateY(-1px);
+}
+
+.btn-slide-dark {
+  background: #1e2228;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.btn-slide-dark:hover {
+  background: #272d36;
+  border-color: rgba(103, 199, 242, 0.45);
+  transform: translateY(-1px);
+}
+
+@media (hover: hover) and (min-width: 992px) {
+  .btn-slide::before {
+    content: attr(data-text);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max-content;
+    transform: translate(-50%, calc(-50% + 140%));
+    opacity: 0;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    pointer-events: none;
+  }
+  .btn-slide:hover::before {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+  .btn-slide .btn-slide-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  }
+  .btn-slide:hover .btn-slide-label {
+    transform: translateY(-140%);
+    opacity: 0;
+  }
+}
+
+.text-gradient-cyan {
+  background: linear-gradient(90deg, #67c7f2 0%, #149bdd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-cyan-lightbg {
+  background: linear-gradient(90deg, #0b6fa4 0%, #149bdd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Poddster studio pill tabs */
+.studio-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #0b0f14;
+  color: #ffffff;
+  font-family: "Geist", system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.studio-tab-btn:hover {
+  background: #1a212c;
+  border-color: rgba(103, 199, 242, 0.45);
+}
+
+.studio-tab-btn.is-active {
+  background: #ffffff;
+  color: #030507;
+  border-color: #ffffff;
+  font-weight: 600;
+}
+
+/* Ambient Cyan Glow Blobs (strictly controlled dose per visual hierarchy) */
+.cyan-glow-radial {
+  background: radial-gradient(circle, rgba(20, 155, 221, 0.28) 0%, rgba(11, 111, 164, 0.1) 45%, transparent 72%);
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+.footer-cyan-horizon {
+  background: linear-gradient(90deg, #0b6fa4 0%, #149bdd 50%, #67c7f2 100%);
+  opacity: 0.3;
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+/* Smooth FAQ accordion panel */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-panel.is-open {
+  grid-template-rows: 1fr;
+}
+.faq-panel-inner {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .marquee-track-slow {
+    animation: none !important;
+  }
+  .btn-slide::before,
+  .btn-slide .btn-slide-label {
+    transition: none !important;
+    transform: none !important;
+  }
+  .btn-slide::before {
+    display: none;
+  }
+  .faq-panel {
+    transition: none;
+  }
+}
