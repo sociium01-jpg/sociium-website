@@ -1,9 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Swiper from "swiper";
 import { Navigation } from "swiper/modules";
-import { ArrowLeft, ArrowRight, Check, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Play, X } from "lucide-react";
 import { DOCTOR_SHORTS, type ServiceInterest } from "../data/sociiumData";
 import type { LightboxMedia } from "./VideoLightboxModal";
+
+type ReelFilter = "All Reels" | "Pediatrics" | "Aesthetics & Dental" | "Doctor Insights";
+
+const REEL_FILTERS: ReelFilter[] = [
+  "All Reels",
+  "Pediatrics",
+  "Aesthetics & Dental",
+  "Doctor Insights",
+];
+
+function getReelCategory(speaker: string): ReelFilter {
+  if (speaker.includes("VSV") || speaker.includes("Shiva")) return "Pediatrics";
+  if (speaker.includes("Clinical Coffee")) return "Doctor Insights";
+  return "Aesthetics & Dental";
+}
 
 interface DoctorReelsSectionProps {
   onPlayMedia: (media: LightboxMedia) => void;
@@ -17,52 +32,60 @@ export function DoctorReelsSection({
   const [activeInlineShortId, setActiveInlineShortId] = useState<string | null>(
     null
   );
+  const [reelFilter, setReelFilter] = useState<ReelFilter>("All Reels");
   const swiperRef = useRef<HTMLDivElement>(null);
   const swiperInstance = useRef<Swiper | null>(null);
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+
+  const filteredShorts = useMemo(() => {
+    if (reelFilter === "All Reels") return DOCTOR_SHORTS;
+    return DOCTOR_SHORTS.filter(
+      (short) => getReelCategory(short.speaker) === reelFilter
+    );
+  }, [reelFilter]);
 
   useEffect(() => {
     if (!swiperRef.current) return;
     swiperInstance.current?.destroy(true, true);
     swiperInstance.current = new Swiper(swiperRef.current, {
       modules: [Navigation],
-      slidesPerView: 1.35,
-      spaceBetween: 16,
+      slidesPerView: 1.55,
+      spaceBetween: 12,
       navigation: {
         prevEl: prevRef.current,
         nextEl: nextRef.current,
       },
       breakpoints: {
-        480: { slidesPerView: 2.1, spaceBetween: 16 },
-        768: { slidesPerView: 3.1, spaceBetween: 20 },
+        480: { slidesPerView: 2.35, spaceBetween: 14 },
+        768: { slidesPerView: 3.35, spaceBetween: 18 },
         1024: { slidesPerView: 4.2, spaceBetween: 22 },
       },
     });
     return () => {
       swiperInstance.current?.destroy(true, true);
     };
-  }, []);
+  }, [reelFilter]);
 
   return (
     <section
       id="doctor-reels"
-      className="overflow-hidden border-t border-white/10 bg-[#030507] py-20 sm:py-28"
+      className="overflow-hidden border-t border-white/10 bg-[#030507] py-12 sm:py-16 lg:py-28"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Header matching Poddster .shorts__title */}
-        <div className="flex flex-col justify-between gap-4 border-t border-white/15 pt-8 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-end lg:pt-8">
           <div className="max-w-2xl">
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#67c7f2]">
               Reel Shoots for Doctors
             </span>
-            <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-white sm:mt-2 sm:text-3xl lg:text-4xl">
               Doctor Reels that patients actually watch
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#b0bac5] sm:text-base">
+            <p className="mt-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-3 sm:text-sm lg:text-base">
               Real vertical YouTube Shorts filmed with specialists on{" "}
               <strong className="text-white">Clinical Coffee</strong>. Tap any reel to
-              play it right here or in fullscreen.
+              play it right here or expand fullscreen.
             </p>
           </div>
 
@@ -71,7 +94,7 @@ export function DoctorReelsSection({
               ref={prevRef}
               type="button"
               aria-label="Previous doctor reel"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white hover:text-[#030507]"
+              className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white hover:text-[#030507]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -79,31 +102,71 @@ export function DoctorReelsSection({
               ref={nextRef}
               type="button"
               aria-label="Next doctor reel"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white hover:text-[#030507]"
+              className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white hover:text-[#030507]"
             >
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* 9:16 Vertical Shorts Carousel (matching Poddster .shorts-swiper) */}
-        <div className="mt-10">
+        {/* Specialty Quick Filter App Chips */}
+        <div
+          role="tablist"
+          aria-label="Filter doctor reels by specialty"
+          className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:px-0"
+        >
+          {REEL_FILTERS.map((filter) => {
+            const active = reelFilter === filter;
+            return (
+              <button
+                key={filter}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                onClick={() => {
+                  setReelFilter(filter);
+                  setActiveInlineShortId(null);
+                }}
+                className={`app-tap min-h-[44px] shrink-0 rounded-full border px-4 text-xs font-medium transition sm:text-sm ${
+                  active
+                    ? "border-white bg-white font-semibold text-[#030507]"
+                    : "border-white/15 bg-[#0b0f14] text-[#b0bac5] hover:border-[#67c7f2]/50 hover:text-white"
+                }`}
+              >
+                {filter}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 9:16 Vertical Shorts Carousel */}
+        <div className="mt-5 sm:mt-8">
           <div ref={swiperRef} className="swiper !overflow-visible">
             <div className="swiper-wrapper">
-              {DOCTOR_SHORTS.map((short) => {
+              {filteredShorts.map((short) => {
                 const isPlayingInline = activeInlineShortId === short.id;
                 return (
                   <div key={short.id} className="swiper-slide">
-                    <div className="flex flex-col gap-3.5">
+                    <div className="flex flex-col gap-2.5 sm:gap-3.5">
                       <div className="group relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14]">
                         {isPlayingInline ? (
-                          <iframe
-                            className="h-full w-full"
-                            src={`https://www.youtube-nocookie.com/embed/${short.youtubeId}?autoplay=1&rel=0&playsinline=1`}
-                            title={short.topic}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowFullScreen
-                          />
+                          <div className="relative h-full w-full">
+                            <iframe
+                              className="h-full w-full"
+                              src={`https://www.youtube-nocookie.com/embed/${short.youtubeId}?autoplay=1&rel=0&playsinline=1`}
+                              title={short.topic}
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                              allowFullScreen
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setActiveInlineShortId(null)}
+                              aria-label={`Close ${short.speaker} reel player`}
+                              className="app-tap absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#030507]/85 text-white backdrop-blur-md hover:border-[#67c7f2]"
+                            >
+                              <X className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </div>
                         ) : (
                           <>
                             <img
@@ -121,18 +184,18 @@ export function DoctorReelsSection({
                               type="button"
                               aria-label={`Play reel: ${short.topic}`}
                               onClick={() => setActiveInlineShortId(short.id)}
-                              className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center"
+                              className="app-tap absolute inset-0 flex flex-col items-center justify-center p-4 text-center"
                             >
-                              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#030507] shadow-lg transition duration-300 group-hover:scale-110 group-hover:bg-[#67c7f2]">
+                              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#030507] shadow-lg transition duration-300 group-hover:scale-110 group-hover:bg-[#67c7f2] sm:h-14 sm:w-14">
                                 <Play
-                                  className="ml-0.5 h-6 w-6 fill-current"
+                                  className="ml-0.5 h-5 w-5 fill-current sm:h-6 sm:w-6"
                                   aria-hidden="true"
                                 />
                               </span>
                             </button>
 
-                            <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
-                              <p className="line-clamp-2 pb-1 text-left text-xs font-medium leading-snug text-white">
+                            <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2 sm:bottom-3 sm:left-3 sm:right-3">
+                              <p className="line-clamp-2 pb-1 text-left text-[11px] font-medium leading-snug text-white sm:text-xs">
                                 {short.topic}
                               </p>
                               <button
@@ -149,7 +212,7 @@ export function DoctorReelsSection({
                                     externalUrl: short.youtubeUrl,
                                   });
                                 }}
-                                className="pointer-events-auto inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/25 bg-[#030507]/80 px-3 text-xs font-semibold text-white backdrop-blur-sm transition hover:border-[#67c7f2]"
+                                className="app-tap pointer-events-auto inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/25 bg-[#030507]/80 px-2.5 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:border-[#67c7f2] sm:px-3 sm:text-xs"
                               >
                                 Expand
                               </button>
@@ -159,15 +222,15 @@ export function DoctorReelsSection({
                       </div>
 
                       {/* Creator Attribution Row below reel */}
-                      <div className="flex items-center gap-3 px-1">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#149bdd]/40 bg-[#149bdd]/15 font-display text-xs font-bold text-[#67c7f2]">
+                      <div className="flex items-center gap-2.5 px-0.5 sm:gap-3 sm:px-1">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#149bdd]/40 bg-[#149bdd]/15 font-display text-[11px] font-bold text-[#67c7f2] sm:h-8 sm:w-8 sm:text-xs">
                           CC
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate font-display text-sm font-semibold text-white">
+                          <p className="truncate font-display text-xs font-semibold text-white sm:text-sm">
                             {short.speaker}
                           </p>
-                          <p className="truncate text-xs text-[#b0bac5]">
+                          <p className="truncate text-[11px] text-[#b0bac5] sm:text-xs">
                             {short.viewsLabel}
                           </p>
                         </div>
@@ -180,22 +243,22 @@ export function DoctorReelsSection({
           </div>
         </div>
 
-        {/* Poddster .explain "Pro video editing & Doctor Reel Shoot" split section */}
-        <div className="mt-24 grid grid-cols-1 items-center gap-10 border-t border-white/15 pt-16 lg:grid-cols-2 lg:gap-14">
-          <div className="flex flex-col gap-7">
-            <h3 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+        {/* Poddster .explain "Pro video editing & Doctor Reel Shoot" split section (2-col from md+) */}
+        <div className="mt-12 grid grid-cols-1 items-center gap-8 border-t border-white/15 pt-10 md:grid-cols-2 md:gap-10 lg:mt-24 lg:gap-14 lg:pt-16">
+          <div className="flex flex-col gap-5 sm:gap-6 lg:gap-7">
+            <h3 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-5xl">
               Batch doctor reel shoots and pro editing
             </h3>
 
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div>
                 <div className="flex items-center gap-2.5">
                   <Check className="h-5 w-5 shrink-0 text-[#67c7f2]" aria-hidden="true" />
-                  <h4 className="font-display text-lg font-semibold text-white">
+                  <h4 className="font-display text-base font-semibold text-white sm:text-lg">
                     10 to 15 Reels in One Studio Sitting
                   </h4>
                 </div>
-                <p className="mt-1.5 pl-7 text-sm leading-relaxed text-[#b0bac5] sm:text-base">
+                <p className="mt-1 pl-7 text-xs leading-relaxed text-[#b0bac5] sm:mt-1.5 sm:text-sm lg:text-base">
                   Designed around busy hospital and OPD schedules. Arrive with zero
                   memorisation pressure: our producer guides each prompt with teleprompter
                   and multi-angle lighting ready.
@@ -205,11 +268,11 @@ export function DoctorReelsSection({
               <div>
                 <div className="flex items-center gap-2.5">
                   <Check className="h-5 w-5 shrink-0 text-[#67c7f2]" aria-hidden="true" />
-                  <h4 className="font-display text-lg font-semibold text-white">
+                  <h4 className="font-display text-base font-semibold text-white sm:text-lg">
                     Clinical Graphics, Subtitles &amp; Medical B-Roll
                   </h4>
                 </div>
-                <p className="mt-1.5 pl-7 text-sm leading-relaxed text-[#b0bac5] sm:text-base">
+                <p className="mt-1 pl-7 text-xs leading-relaxed text-[#b0bac5] sm:mt-1.5 sm:text-sm lg:text-base">
                   Every short-form reel is cut for retention with clean typography,
                   verified terminology captions, subtle visual context, and doctor
                   sign-off before publishing.
@@ -222,7 +285,7 @@ export function DoctorReelsSection({
                 type="button"
                 data-text="Book Doctor Reel Shoot"
                 onClick={() => onBookClick("Reel Shoots for Doctors")}
-                className="btn-slide btn-slide-cyan min-h-[48px] px-7 text-sm sm:text-base"
+                className="btn-slide btn-slide-cyan app-tap min-h-[46px] px-6 text-xs sm:min-h-[48px] sm:px-7 sm:text-base"
               >
                 <span className="btn-slide-label">Book Doctor Reel Shoot</span>
               </button>
@@ -256,11 +319,11 @@ export function DoctorReelsSection({
                   subtitle: "Batch reel shoots, editing, and brand storytelling",
                 })
               }
-              className="absolute bottom-5 right-5 inline-flex min-h-[46px] items-center gap-3 rounded-full border border-white/20 bg-[#030507]/70 py-1 pl-5 pr-1.5 text-sm font-medium text-white backdrop-blur-xl transition hover:border-[#67c7f2]"
+              className="app-tap absolute bottom-4 right-4 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/20 bg-[#030507]/75 py-1 pl-4 pr-1.5 text-xs font-medium text-white backdrop-blur-xl transition hover:border-[#67c7f2] sm:bottom-5 sm:right-5 sm:gap-3 sm:pl-5 sm:text-sm"
             >
               <span>Watch preview</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#030507]">
-                <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#030507] sm:h-9 sm:w-9">
+                <Play className="ml-0.5 h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" aria-hidden="true" />
               </span>
             </button>
           </div>

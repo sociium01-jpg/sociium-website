@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Play,
   CheckCircle2,
+  X,
 } from "lucide-react";
 import {
   PODCAST_EPISODES,
@@ -50,14 +51,15 @@ export function PodcastShowcaseSection({
     swiperInstanceRef.current?.destroy(true, true);
     swiperInstanceRef.current = new Swiper(swiperContainerRef.current, {
       modules: [Navigation],
-      slidesPerView: 1.08,
-      spaceBetween: 16,
+      slidesPerView: 1.12,
+      spaceBetween: 14,
       navigation: {
         prevEl: prevBtnRef.current,
         nextEl: nextBtnRef.current,
       },
       breakpoints: {
-        640: { slidesPerView: 1.3, spaceBetween: 20 },
+        640: { slidesPerView: 1.45, spaceBetween: 18 },
+        768: { slidesPerView: 1.75, spaceBetween: 20 },
         1024: { slidesPerView: 1.65, spaceBetween: 24 },
       },
     });
@@ -71,29 +73,29 @@ export function PodcastShowcaseSection({
       {/* 1. Flagship Podcast Switcher (Poddster .studio-section tabbed showcase adapted for Clinical Coffee & Business Couch Show) */}
       <section
         id="podcasts"
-        className="border-t border-white/10 bg-[#030507] py-20 sm:py-28"
+        className="border-t border-white/10 bg-[#030507] py-12 sm:py-16 lg:py-28"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#67c7f2]">
               Flagship SOCIIUM Podcasts
             </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:mt-3 sm:text-4xl lg:text-5xl">
               Clinical Coffee &amp; The Business Couch Show
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#b0bac5] sm:text-lg">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#b0bac5] sm:mt-4 sm:text-base lg:text-lg">
               Two signature video podcast platforms recorded in our studio. Built to
               turn doctor knowledge and founder journeys into lasting authority.
             </p>
           </div>
 
-          {/* Poddster .studio__head pill selector */}
+          {/* App-style segmented toggle on mobile/tablet + External Link */}
           <div
             role="tablist"
             aria-label="Select flagship podcast show"
-            className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5"
+            className="mt-6 flex flex-col gap-3 border-t border-white/15 pt-4 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:pt-5 lg:mt-10"
           >
-            <div className="flex flex-wrap gap-2.5">
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-white/15 bg-[#0b0f14] p-1 sm:flex sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0">
               {PODCAST_SHOWS.map((show) => {
                 const isActive = show.id === activeShowId;
                 return (
@@ -106,7 +108,7 @@ export function PodcastShowcaseSection({
                       setActiveShowId(show.id);
                       setInlineVideoId(null);
                     }}
-                    className={`studio-tab-btn ${isActive ? "is-active" : ""}`}
+                    className={`studio-tab-btn app-tap text-xs sm:text-sm ${isActive ? "is-active" : ""}`}
                   >
                     {show.name}
                   </button>
@@ -118,26 +120,36 @@ export function PodcastShowcaseSection({
               href={activeShow.channelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[#67c7f2] transition hover:text-white"
+              className="app-tap inline-flex min-h-[44px] items-center justify-center gap-2 self-start text-xs font-medium text-[#67c7f2] transition hover:text-white sm:self-auto sm:text-sm"
             >
               Open {activeShow.name} on YouTube
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
 
-          {/* Large Studio / Show Showcase Frame (with inline playable YouTube embed option!) */}
-          <div className="relative mt-6 overflow-hidden rounded-3xl border border-white/15 bg-[#0b0f14]">
-            <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]">
+          {/* Showcase Frame: Tablet & Desktop side-by-side */}
+          <div className="relative mt-4 overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14] sm:mt-6 sm:rounded-3xl">
+            <div className="grid grid-cols-1 md:grid-cols-[1.08fr_0.92fr] lg:grid-cols-[1.15fr_0.85fr]">
               {/* Left Media Frame: Image or Live Embedded YouTube Player */}
-              <div className="relative aspect-[16/10] w-full bg-black lg:aspect-auto lg:min-h-[470px]">
+              <div className="relative aspect-[16/9] w-full bg-black md:aspect-auto md:min-h-[380px] lg:min-h-[470px]">
                 {inlineVideoId === activeShow.featuredVideoId ? (
-                  <iframe
-                    className="h-full w-full"
-                    src={`https://www.youtube-nocookie.com/embed/${activeShow.featuredVideoId}?autoplay=1&rel=0&playsinline=1`}
-                    title={`${activeShow.name} featured episode`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                  />
+                  <div className="relative h-full w-full">
+                    <iframe
+                      className="h-full w-full"
+                      src={`https://www.youtube-nocookie.com/embed/${activeShow.featuredVideoId}?autoplay=1&rel=0&playsinline=1`}
+                      title={`${activeShow.name} featured episode`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setInlineVideoId(null)}
+                      aria-label="Close inline episode player"
+                      className="app-tap absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#030507]/85 text-white backdrop-blur-md hover:border-[#67c7f2]"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 ) : (
                   <>
                     <img
@@ -155,12 +167,12 @@ export function PodcastShowcaseSection({
                       type="button"
                       onClick={() => setInlineVideoId(activeShow.featuredVideoId)}
                       aria-label={`Play featured ${activeShow.name} episode inline`}
-                      className="group absolute inset-0 flex flex-col items-center justify-center gap-3"
+                      className="app-tap group absolute inset-0 flex flex-col items-center justify-center gap-2.5"
                     >
-                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#030507] shadow-xl transition duration-300 group-hover:scale-110 group-hover:bg-[#67c7f2]">
-                        <Play className="ml-1 h-7 w-7 fill-current" aria-hidden="true" />
+                      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#030507] shadow-xl transition duration-300 group-hover:scale-110 group-hover:bg-[#67c7f2] sm:h-16 sm:w-16">
+                        <Play className="ml-0.5 h-6 w-6 fill-current sm:h-7 sm:w-7" aria-hidden="true" />
                       </span>
-                      <span className="rounded-full border border-white/25 bg-[#030507]/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md">
+                      <span className="rounded-full border border-white/25 bg-[#030507]/80 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md sm:px-4 sm:text-xs">
                         Play Featured Episode
                       </span>
                     </button>
@@ -169,29 +181,29 @@ export function PodcastShowcaseSection({
               </div>
 
               {/* Right Content Panel */}
-              <div className="flex flex-col justify-between p-6 sm:p-9">
+              <div className="flex flex-col justify-between p-4 sm:p-6 lg:p-9">
                 <div>
-                  <span className="inline-block rounded-md border border-[#149bdd]/40 bg-[#149bdd]/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#67c7f2]">
+                  <span className="inline-block rounded-md border border-[#149bdd]/40 bg-[#149bdd]/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#67c7f2] sm:text-xs">
                     {activeShow.tag}
                   </span>
-                  <h3 className="mt-4 font-display text-2xl font-semibold leading-tight text-white sm:text-3xl">
+                  <h3 className="mt-3 font-display text-xl font-semibold leading-tight text-white sm:mt-4 sm:text-2xl lg:text-3xl">
                     {activeShow.tagline}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#b0bac5] sm:text-base">
+                  <p className="mt-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-3 sm:text-sm lg:text-base">
                     {activeShow.description}
                   </p>
 
                   {/* Real Show Metrics Grid */}
-                  <div className="mt-7 grid grid-cols-2 gap-3">
+                  <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-3 lg:mt-7">
                     {activeShow.stats.map((st) => (
                       <div
                         key={st.label}
-                        className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5"
+                        className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 sm:p-3.5"
                       >
-                        <div className="font-display text-xl font-semibold text-white sm:text-2xl">
+                        <div className="font-display text-lg font-semibold text-white sm:text-xl lg:text-2xl">
                           {st.value}
                         </div>
-                        <div className="mt-0.5 text-xs uppercase tracking-wider text-[#b0bac5]">
+                        <div className="mt-0.5 text-[10px] uppercase tracking-wider text-[#b0bac5] sm:text-xs">
                           {st.label}
                         </div>
                       </div>
@@ -199,12 +211,12 @@ export function PodcastShowcaseSection({
                   </div>
                 </div>
 
-                <div className="mt-8 flex flex-wrap gap-3">
+                <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3 lg:mt-8">
                   <button
                     type="button"
                     data-text="Become a Guest"
                     onClick={() => onBookClick(activeShow.serviceValue)}
-                    className="btn-slide btn-slide-cyan min-h-[46px] px-6 text-sm"
+                    className="btn-slide btn-slide-cyan app-tap min-h-[46px] flex-1 px-5 text-xs sm:flex-none sm:px-6 sm:text-sm"
                   >
                     <span className="btn-slide-label">Become a Guest</span>
                   </button>
@@ -220,7 +232,7 @@ export function PodcastShowcaseSection({
                         externalUrl: `https://www.youtube.com/watch?v=${activeShow.featuredVideoId}`,
                       })
                     }
-                    className="btn-slide btn-slide-dark min-h-[46px] px-5 text-sm"
+                    className="btn-slide btn-slide-dark app-tap min-h-[46px] flex-1 px-4 text-xs sm:flex-none sm:px-5 sm:text-sm"
                   >
                     Open Fullscreen Player
                   </button>
@@ -234,27 +246,27 @@ export function PodcastShowcaseSection({
       {/* 2. Light Contrast Band: Featured Episodes (Poddster .podcast-section white section with embedded YouTube triggers) */}
       <section
         id="episodes"
-        className="overflow-hidden bg-white py-20 text-[#030507] sm:py-28"
+        className="overflow-hidden bg-white py-12 text-[#030507] sm:py-16 lg:py-28"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+        <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:gap-6 md:flex-row md:items-end">
             <div>
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0b6fa4]">
                 Featured Episodes · Embedded YouTube
               </span>
-              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#030507] sm:text-4xl">
+              <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-[#030507] sm:mt-2 sm:text-3xl lg:text-4xl">
                 Recorded on our podcast sets
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
               {(["All", "Clinical Coffee", "Business Couch Show"] as const).map(
                 (tab) => (
                   <button
                     key={tab}
                     type="button"
                     onClick={() => setEpisodeFilter(tab)}
-                    className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition ${
+                    className={`app-tap min-h-[44px] shrink-0 rounded-full border px-4 text-xs font-medium transition sm:text-sm ${
                       episodeFilter === tab
                         ? "border-[#030507] bg-[#030507] text-white"
                         : "border-black/15 bg-black/[0.03] text-[#030507] hover:border-black/35"
@@ -268,12 +280,12 @@ export function PodcastShowcaseSection({
           </div>
 
           {/* Swiper Slider */}
-          <div className="relative mt-10">
+          <div className="relative mt-6 sm:mt-8 lg:mt-10">
             <div ref={swiperContainerRef} className="swiper !overflow-visible">
               <div className="swiper-wrapper">
                 {filteredEpisodes.map((ep) => (
                   <div key={ep.id} className="swiper-slide">
-                    <article className="group relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-black/10 bg-[#0b0f14] shadow-lg sm:aspect-[16/9]">
+                    <article className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-black/10 bg-[#0b0f14] shadow-lg sm:aspect-[16/9] sm:rounded-3xl">
                       <img
                         src={ep.thumbnail}
                         alt={`${ep.guest} on ${ep.show}`}
@@ -285,9 +297,9 @@ export function PodcastShowcaseSection({
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507] via-[#030507]/45 to-transparent"
                       />
-                      <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-8">
+                      <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-6 lg:p-8">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="rounded-full border border-white/25 bg-[#030507]/70 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+                          <span className="rounded-full border border-white/25 bg-[#030507]/70 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md sm:px-3.5 sm:text-xs">
                             {ep.show}
                           </span>
                           <a
@@ -295,27 +307,27 @@ export function PodcastShowcaseSection({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open ${ep.guest} episode on YouTube`}
-                            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#030507]/70 text-white backdrop-blur-md transition hover:border-[#67c7f2] hover:text-[#67c7f2]"
+                            className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#030507]/70 text-white backdrop-blur-md transition hover:border-[#67c7f2] hover:text-[#67c7f2]"
                           >
                             <ExternalLink className="h-4 w-4" aria-hidden="true" />
                           </a>
                         </div>
 
                         <div>
-                          <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
+                          <h3 className="font-display text-lg font-semibold text-white sm:text-2xl lg:text-3xl">
                             {ep.guest}
                           </h3>
-                          <p className="mt-1 max-w-xl text-sm text-white/85 sm:text-base">
+                          <p className="mt-0.5 line-clamp-2 max-w-xl text-xs text-white/85 sm:mt-1 sm:text-sm lg:text-base">
                             {ep.title}
                           </p>
 
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-4">
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-3 sm:mt-4 sm:gap-4 sm:pt-4">
                             <div className="inline-flex items-center gap-2 text-xs text-white/90 sm:text-sm">
                               <CheckCircle2
-                                className="h-4 w-4 text-[#67c7f2]"
+                                className="h-4 w-4 shrink-0 text-[#67c7f2]"
                                 aria-hidden="true"
                               />
-                              <span>{ep.role}</span>
+                              <span className="line-clamp-1">{ep.role}</span>
                             </div>
 
                             <button
@@ -331,7 +343,7 @@ export function PodcastShowcaseSection({
                                   externalUrl: ep.youtubeUrl,
                                 })
                               }
-                              className="btn-slide btn-slide-cyan min-h-[44px] px-5 text-xs sm:text-sm"
+                              className="btn-slide btn-slide-cyan app-tap min-h-[44px] px-4 text-xs sm:px-5 sm:text-sm"
                             >
                               <span className="btn-slide-label">
                                 <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
@@ -348,12 +360,12 @@ export function PodcastShowcaseSection({
             </div>
 
             {/* Carousel Controls */}
-            <div className="mt-6 flex items-center justify-end gap-3">
+            <div className="mt-4 flex items-center justify-end gap-2.5 sm:mt-6 sm:gap-3">
               <button
                 ref={prevBtnRef}
                 type="button"
                 aria-label="Previous episode"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-black/5 text-[#030507] transition hover:bg-[#030507] hover:text-white"
+                className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-black/5 text-[#030507] transition hover:bg-[#030507] hover:text-white"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -361,7 +373,7 @@ export function PodcastShowcaseSection({
                 ref={nextBtnRef}
                 type="button"
                 aria-label="Next episode"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-black/5 text-[#030507] transition hover:bg-[#030507] hover:text-white"
+                className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-black/5 text-[#030507] transition hover:bg-[#030507] hover:text-white"
               >
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -371,28 +383,28 @@ export function PodcastShowcaseSection({
       </section>
 
       {/* 3. Mid-Page Cyan Glow CTA Banner (Poddster .cta-grad adapted to SOCIIUM Cyan) */}
-      <section className="relative overflow-hidden bg-[#030507] py-20 sm:py-24">
+      <section className="relative overflow-hidden bg-[#030507] py-12 sm:py-16 lg:py-24">
         <div
           aria-hidden="true"
-          className="cyan-glow-radial pointer-events-none absolute -bottom-24 left-1/2 h-[240px] w-[75%] -translate-x-1/2 rounded-full"
+          className="cyan-glow-radial pointer-events-none absolute -bottom-24 left-1/2 h-[200px] w-[75%] -translate-x-1/2 rounded-full lg:h-[240px]"
         />
-        <div className="relative z-10 mx-auto max-w-2xl px-5 text-center sm:px-8">
+        <div className="relative z-10 mx-auto max-w-2xl px-4 text-center sm:px-8">
           <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#67c7f2]">
             Full Studio &amp; Repurposing
           </span>
-          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+          <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:mt-3 sm:text-4xl lg:text-5xl">
             Turn one recording into months of authority.
           </h2>
-          <p className="mt-4 text-base text-[#b0bac5] sm:text-lg">
+          <p className="mt-3 text-sm text-[#b0bac5] sm:mt-4 sm:text-base lg:text-lg">
             Book a guest slot on Clinical Coffee or Business Couch Show, or reserve a
             dedicated studio batch for your hospital or founder team.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+          <div className="mt-6 flex flex-wrap justify-center gap-3.5 sm:mt-8">
             <button
               type="button"
               data-text="Reserve a Session"
               onClick={() => onBookClick("Business Couch Show (Guest / Sponsor)")}
-              className="btn-slide btn-slide-cyan min-h-[48px] px-7 text-sm sm:text-base"
+              className="btn-slide btn-slide-cyan app-tap min-h-[46px] px-7 text-sm sm:min-h-[48px] sm:text-base"
             >
               <span className="btn-slide-label">Reserve a Session</span>
             </button>

@@ -46,6 +46,7 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -77,6 +78,7 @@
   [role="button"]:not([aria-disabled="true"]),
   [role="tab"]:not([aria-disabled="true"]) {
     cursor: pointer;
+    touch-action: manipulation;
   }
 
   button:disabled,
@@ -90,6 +92,33 @@
     outline: 2px solid var(--sociium-cyan-bright);
     outline-offset: 3px;
   }
+
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+
+  @media (min-width: 1024px) {
+    section[id] {
+      scroll-margin-top: 84px;
+    }
+  }
+}
+
+.app-tap {
+  transition: transform 120ms ease-out, background-color 180ms ease, border-color 180ms ease;
+}
+
+.app-tap:active {
+  transform: scale(0.97);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Poddster-inspired Cyan Ticker & Sliding Pill CTAs */
@@ -128,120 +157,126 @@
   animation-play-state: paused;
 }
 
-/* Signature Poddster sliding hover button adapted to SOCIIUM Cyan */
-.btn-slide {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 9999px;
-  font-family: "Geist", system-ui, sans-serif;
-  font-weight: 600;
-  transition: transform 0.25s ease, background 0.3s ease, border-color 0.25s ease;
-}
-
-.btn-slide-cyan {
-  background: linear-gradient(90deg, #0a6da3 0%, #1084c0 100%);
-  color: #ffffff;
-}
-
-.btn-slide-cyan:hover {
-  background: linear-gradient(90deg, #1084c0 0%, #0a6da3 100%);
-  transform: translateY(-1px);
-}
-
-.btn-slide-white {
-  background: #ffffff;
-  color: #030507;
-}
-
-.btn-slide-white:hover {
-  background: #e9f6fd;
-  transform: translateY(-1px);
-}
-
-.btn-slide-dark {
-  background: #1e2228;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-
-.btn-slide-dark:hover {
-  background: #272d36;
-  border-color: rgba(103, 199, 242, 0.45);
-  transform: translateY(-1px);
-}
-
-@media (hover: hover) and (min-width: 992px) {
-  .btn-slide::before {
-    content: attr(data-text);
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max-content;
-    transform: translate(-50%, calc(-50% + 140%));
-    opacity: 0;
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
-    pointer-events: none;
+@layer components {
+  /* Signature Poddster sliding hover button adapted to SOCIIUM Cyan */
+  .btn-slide {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 9999px;
+    font-family: "Geist", system-ui, sans-serif;
+    font-weight: 600;
+    transition: transform 0.25s ease, background 0.3s ease, border-color 0.25s ease;
   }
-  .btn-slide:hover::before {
-    transform: translate(-50%, -50%);
-    opacity: 1;
-  }
+
   .btn-slide .btn-slide-label {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
   }
-  .btn-slide:hover .btn-slide-label {
-    transform: translateY(-140%);
-    opacity: 0;
+
+  .btn-slide-cyan {
+    background: linear-gradient(90deg, #0a6da3 0%, #1084c0 100%);
+    color: #ffffff;
   }
-}
 
-.text-gradient-cyan {
-  background: linear-gradient(90deg, #67c7f2 0%, #149bdd 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
+  .btn-slide-cyan:hover {
+    background: linear-gradient(90deg, #1084c0 0%, #0a6da3 100%);
+    transform: translateY(-1px);
+  }
 
-.text-gradient-cyan-lightbg {
-  background: linear-gradient(90deg, #0b6fa4 0%, #149bdd 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
+  .btn-slide-white {
+    background: #ffffff;
+    color: #030507;
+  }
 
-/* Poddster studio pill tabs */
-.studio-tab-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 8px 18px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: #0b0f14;
-  color: #ffffff;
-  font-family: "Geist", system-ui, sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
+  .btn-slide-white:hover {
+    background: #e9f6fd;
+    transform: translateY(-1px);
+  }
 
-.studio-tab-btn:hover {
-  background: #1a212c;
-  border-color: rgba(103, 199, 242, 0.45);
-}
+  .btn-slide-dark {
+    background: #1e2228;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
 
-.studio-tab-btn.is-active {
-  background: #ffffff;
-  color: #030507;
-  border-color: #ffffff;
-  font-weight: 600;
+  .btn-slide-dark:hover {
+    background: #272d36;
+    border-color: rgba(103, 199, 242, 0.45);
+    transform: translateY(-1px);
+  }
+
+  @media (hover: hover) and (min-width: 992px) {
+    .btn-slide::before {
+      content: attr(data-text);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max-content;
+      transform: translate(-50%, calc(-50% + 140%));
+      opacity: 0;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      pointer-events: none;
+    }
+    .btn-slide:hover::before {
+      transform: translate(-50%, -50%);
+      opacity: 1;
+    }
+    .btn-slide .btn-slide-label {
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .btn-slide:hover .btn-slide-label {
+      transform: translateY(-140%);
+      opacity: 0;
+    }
+  }
+
+  .text-gradient-cyan {
+    background: linear-gradient(90deg, #67c7f2 0%, #149bdd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-cyan-lightbg {
+    background: linear-gradient(90deg, #0b6fa4 0%, #149bdd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Poddster studio pill tabs */
+  .studio-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #0b0f14;
+    color: #ffffff;
+    font-family: "Geist", system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .studio-tab-btn:hover {
+    background: #1a212c;
+    border-color: rgba(103, 199, 242, 0.45);
+  }
+
+  .studio-tab-btn.is-active {
+    background: #ffffff;
+    color: #030507;
+    border-color: #ffffff;
+    font-weight: 600;
+  }
 }
 
 /* Ambient Cyan Glow Blobs (strictly controlled dose per visual hierarchy) */

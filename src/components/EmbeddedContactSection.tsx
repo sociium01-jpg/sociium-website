@@ -88,88 +88,88 @@ export function EmbeddedContactSection({
   return (
     <section
       id="contact-form"
-      className="border-t border-white/15 bg-[#030507] py-20 sm:py-28"
+      className="border-t border-white/15 bg-[#030507] py-12 sm:py-16 lg:py-28"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-16">
-          {/* Left: Poddster .map-section contact pill cards */}
+      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-[0.86fr_1.14fr] md:items-start md:gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          {/* Left: Compact Info Grid on Phone, Full Pill Stack on Tablet/Desktop */}
           <div>
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#67c7f2]">
               Book a Recording or Project
             </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:mt-3 sm:text-4xl lg:text-5xl">
               Let&apos;s build or record together
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#b0bac5]">
+            <p className="mt-2.5 text-xs leading-relaxed text-[#b0bac5] sm:mt-4 sm:text-sm lg:text-base">
               Book a guest slot on Clinical Coffee or The Business Couch Show, plan
               your batch doctor reel shoot, or scope a D2C/B2B website directly with
               our Hyderabad team.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3.5">
-              <div className="flex items-center gap-4 rounded-full border border-white/15 bg-[#0b0f14] px-5 py-4">
-                <MapPin className="h-5 w-5 shrink-0 text-[#67c7f2]" aria-hidden="true" />
-                <div>
-                  <p className="font-display text-sm font-semibold text-white">
-                    Hyderabad Studio &amp; HQ
+            <div className="mt-5 grid grid-cols-2 gap-2.5 md:mt-7 md:flex md:flex-col md:gap-3.5">
+              <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0b0f14] px-3.5 py-3 md:rounded-full md:px-5 md:py-4">
+                <MapPin className="h-4 w-4 shrink-0 text-[#67c7f2] md:h-5 md:w-5" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="truncate font-display text-xs font-semibold text-white md:text-sm">
+                    Hyderabad Studio
                   </p>
-                  <p className="text-xs text-[#b0bac5]">
-                    Serving doctors, founders, and brands across India
+                  <p className="truncate text-[11px] text-[#b0bac5] md:text-xs">
+                    Across India
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 rounded-full border border-white/15 bg-[#0b0f14] px-5 py-4">
-                <Clock className="h-5 w-5 shrink-0 text-[#67c7f2]" aria-hidden="true" />
-                <div>
-                  <p className="font-display text-sm font-semibold text-white">
-                    Session &amp; Consultation Hours
+              <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0b0f14] px-3.5 py-3 md:rounded-full md:px-5 md:py-4">
+                <Clock className="h-4 w-4 shrink-0 text-[#67c7f2] md:h-5 md:w-5" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="truncate font-display text-xs font-semibold text-white md:text-sm">
+                    Mon to Sat
                   </p>
-                  <p className="text-xs text-[#b0bac5]">
-                    Monday to Saturday · Pre-booked Studio &amp; Strategy Slots
+                  <p className="truncate text-[11px] text-[#b0bac5] md:text-xs">
+                    Booked Slots
                   </p>
                 </div>
               </div>
 
               <a
                 href="tel:+918008393915"
-                className="flex min-h-[56px] items-center justify-between gap-4 rounded-full border border-white/15 bg-[#0b0f14] px-5 py-3.5 transition hover:border-[#67c7f2]/60 hover:bg-[#16181c]"
+                className="app-tap flex min-h-[50px] items-center justify-between gap-2 rounded-2xl border border-white/15 bg-[#0b0f14] px-3.5 py-2.5 transition hover:border-[#67c7f2]/60 hover:bg-[#16181c] md:min-h-[56px] md:rounded-full md:px-5 md:py-3.5"
               >
-                <span className="flex items-center gap-4">
-                  <Phone className="h-5 w-5 shrink-0 text-[#67c7f2]" aria-hidden="true" />
-                  <span className="font-display text-sm font-semibold text-white">
+                <span className="flex min-w-0 items-center gap-2.5 md:gap-4">
+                  <Phone className="h-4 w-4 shrink-0 text-[#67c7f2] md:h-5 md:w-5" aria-hidden="true" />
+                  <span className="truncate font-display text-xs font-semibold text-white md:text-sm">
                     +91 80083 93915
                   </span>
                 </span>
-                <span className="text-xs font-semibold text-[#67c7f2]">Call us</span>
+                <span className="hidden text-xs font-semibold text-[#67c7f2] md:inline">Call us</span>
               </a>
 
               <a
                 href="mailto:sociium01@gmail.com"
-                className="flex min-h-[56px] items-center justify-between gap-4 rounded-full border border-white/15 bg-[#0b0f14] px-5 py-3.5 transition hover:border-[#67c7f2]/60 hover:bg-[#16181c]"
+                className="app-tap flex min-h-[50px] items-center justify-between gap-2 rounded-2xl border border-white/15 bg-[#0b0f14] px-3.5 py-2.5 transition hover:border-[#67c7f2]/60 hover:bg-[#16181c] md:min-h-[56px] md:rounded-full md:px-5 md:py-3.5"
               >
-                <span className="flex items-center gap-4">
-                  <Mail className="h-5 w-5 shrink-0 text-[#67c7f2]" aria-hidden="true" />
-                  <span className="font-display text-sm font-semibold text-white">
+                <span className="flex min-w-0 items-center gap-2.5 md:gap-4">
+                  <Mail className="h-4 w-4 shrink-0 text-[#67c7f2] md:h-5 md:w-5" aria-hidden="true" />
+                  <span className="truncate font-display text-xs font-semibold text-white md:text-sm">
                     sociium01@gmail.com
                   </span>
                 </span>
-                <span className="text-xs font-semibold text-[#67c7f2]">Email us</span>
+                <span className="hidden text-xs font-semibold text-[#67c7f2] md:inline">Email us</span>
               </a>
             </div>
           </div>
 
-          {/* Right: Poddster-styled Dark Embedded Inquiry Form */}
-          <div className="rounded-3xl border border-white/15 bg-[#0b0f14] p-6 shadow-2xl sm:p-9">
+          {/* Right: App-Interactive Dark Embedded Inquiry Form */}
+          <div className="rounded-2xl border border-white/15 bg-[#0b0f14] p-4 shadow-2xl sm:rounded-3xl sm:p-7 lg:p-9">
             {submitted ? (
-              <div className="flex flex-col items-start gap-4 py-6">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-r from-[#0a6da3] to-[#149bdd] text-white">
-                  <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+              <div className="flex flex-col items-start gap-4 py-4 sm:py-6">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-r from-[#0a6da3] to-[#149bdd] text-white sm:h-14 sm:w-14">
+                  <CheckCircle2 className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
                 </span>
-                <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
+                <h3 className="font-display text-xl font-semibold text-white sm:text-3xl">
                   Inquiry ready for {name}
                 </h3>
-                <p className="text-sm leading-relaxed text-[#b0bac5] sm:text-base">
+                <p className="text-xs leading-relaxed text-[#b0bac5] sm:text-base">
                   Your details for{" "}
                   <strong className="text-white">{selectedInterest}</strong> are
                   prepared. Choose how you would like to dispatch them straight to
@@ -181,7 +181,7 @@ export function EmbeddedContactSection({
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-slide btn-slide-cyan min-h-[48px] flex-1 px-6 text-sm"
+                    className="btn-slide btn-slide-cyan app-tap min-h-[48px] flex-1 px-6 text-sm"
                   >
                     <span className="btn-slide-label">
                       <MessageSquare className="h-4 w-4" aria-hidden="true" />
@@ -190,7 +190,7 @@ export function EmbeddedContactSection({
                   </a>
                   <a
                     href={mailtoHref}
-                    className="btn-slide btn-slide-white min-h-[48px] flex-1 px-6 text-sm"
+                    className="btn-slide btn-slide-white app-tap min-h-[48px] flex-1 px-6 text-sm"
                   >
                     <span className="btn-slide-label">
                       <Mail className="h-4 w-4" aria-hidden="true" />
@@ -202,18 +202,44 @@ export function EmbeddedContactSection({
                 <button
                   type="button"
                   onClick={() => setSubmittedFor(null)}
-                  className="mt-1 inline-flex min-h-[44px] items-center text-sm font-medium text-[#67c7f2] underline underline-offset-4 hover:text-white"
+                  className="app-tap mt-1 inline-flex min-h-[44px] items-center text-sm font-medium text-[#67c7f2] underline underline-offset-4 hover:text-white"
                 >
                   Edit inquiry details
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <form onSubmit={handleSubmit} noValidate className="space-y-3.5 sm:space-y-4">
+                {/* Interactive One-Tap Interest Selector Pills */}
+                <div>
+                  <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#67c7f2]">
+                    Tap Service or Show *
+                  </span>
+                  <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0">
+                    {SERVICE_OPTIONS.map((opt) => {
+                      const active = selectedInterest === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => onInterestChange(opt)}
+                          className={`app-tap min-h-[44px] shrink-0 rounded-full border px-3.5 text-xs font-medium transition ${
+                            active
+                              ? "border-[#67c7f2] bg-[#149bdd]/20 text-white"
+                              : "border-white/15 bg-[#0e1014] text-[#b0bac5] hover:border-white/30 hover:text-white"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="mb-1.5 block text-sm font-medium text-white/85"
+                      className="mb-1.5 block text-xs font-medium text-white/85 sm:text-sm"
                     >
                       Full Name *
                     </label>
@@ -224,14 +250,14 @@ export function EmbeddedContactSection({
                       placeholder="Dr. / Founder Name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="h-12 w-full rounded-xl border border-white/15 bg-[#0e1014] px-4 text-sm text-white placeholder:text-white/40 focus:border-[#149bdd] focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-white/15 bg-[#0e1014] px-3.5 text-sm text-white placeholder:text-white/40 focus:border-[#149bdd] focus:outline-none sm:h-12 sm:px-4"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="mb-1.5 block text-sm font-medium text-white/85"
+                      className="mb-1.5 block text-xs font-medium text-white/85 sm:text-sm"
                     >
                       Email Address *
                     </label>
@@ -242,12 +268,12 @@ export function EmbeddedContactSection({
                       placeholder="you@organisation.in"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="h-12 w-full rounded-xl border border-white/15 bg-[#0e1014] px-4 text-sm text-white placeholder:text-white/40 focus:border-[#149bdd] focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-white/15 bg-[#0e1014] px-3.5 text-sm text-white placeholder:text-white/40 focus:border-[#149bdd] focus:outline-none sm:h-12 sm:px-4"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
                   <div>
                     <label
                       htmlFor="contact-phone"

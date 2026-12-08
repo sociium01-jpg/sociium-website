@@ -109,10 +109,10 @@ export function WebsitesSection({
       <section
         id="websites"
         ref={animGridRef}
-        className="overflow-hidden bg-white py-20 text-[#030507] sm:py-28"
+        className="overflow-hidden bg-white py-12 text-[#030507] sm:py-16 lg:py-28"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
-          {/* Top Scroll Collage Strips (inspired by Poddster .anim-grid-section) */}
+        <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          {/* Top Scroll Collage Strips (desktop visual strip) */}
           <div className="anim-row-1 mb-6 hidden grid-cols-4 gap-4 lg:grid">
             <div className="aspect-[16/10] overflow-hidden rounded-xl border border-black/10">
               <img
@@ -149,27 +149,27 @@ export function WebsitesSection({
           </div>
 
           {/* Centerpiece Interactive D2C & B2B Website Architecture Panel */}
-          <div className="anim-center-card rounded-3xl border border-black/10 bg-[#f4f8fb] p-6 shadow-sm sm:p-10 lg:p-12">
-            <div className="flex flex-col justify-between gap-6 border-b border-black/10 pb-8 lg:flex-row lg:items-end">
+          <div className="anim-center-card rounded-2xl border border-black/10 bg-[#f4f8fb] p-4 shadow-sm sm:rounded-3xl sm:p-7 lg:p-12">
+            <div className="flex flex-col justify-between gap-4 border-b border-black/10 pb-5 sm:gap-6 sm:pb-6 lg:flex-row lg:items-end lg:pb-8">
               <div className="max-w-2xl">
                 <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0b6fa4]">
                   Digital Engineering &amp; Conversion
                 </span>
-                <h2 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-[#030507] sm:text-5xl">
+                <h2 className="mt-1.5 font-display text-2xl font-semibold leading-tight tracking-tight text-[#030507] sm:mt-2 sm:text-4xl lg:text-5xl">
                   Websites for D2C &amp; B2B
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-[#4b5563]">
+                <p className="mt-2 text-xs leading-relaxed text-[#4b5563] sm:mt-3 sm:text-sm lg:text-base">
                   Responsive storefronts, product launch films, interactive conversion
                   tools, and custom B2B operating platforms built for speed and
                   measurable pipeline.
                 </p>
               </div>
 
-              {/* D2C vs B2B Interactive Selector */}
+              {/* App Segmented D2C vs B2B Selector */}
               <div
                 role="tablist"
                 aria-label="Select website track"
-                className="flex flex-wrap gap-2"
+                className="grid grid-cols-2 gap-1.5 rounded-full border border-black/10 bg-white p-1 sm:inline-flex"
               >
                 {WEB_SHOWCASE_TRACKS.map((track) => {
                   const isActive = track.id === activeTrackId;
@@ -180,10 +180,10 @@ export function WebsitesSection({
                       type="button"
                       aria-selected={isActive}
                       onClick={() => setActiveTrackId(track.id as "d2c" | "b2b")}
-                      className={`min-h-[44px] rounded-full border px-5 text-sm font-semibold transition ${
+                      className={`app-tap min-h-[44px] rounded-full px-3 text-xs font-semibold transition sm:px-5 sm:text-sm ${
                         isActive
-                          ? "border-[#030507] bg-[#030507] text-white"
-                          : "border-black/15 bg-white text-[#030507] hover:border-black/40"
+                          ? "bg-[#030507] text-white shadow-sm"
+                          : "bg-transparent text-[#030507] hover:bg-black/5"
                       }`}
                     >
                       {track.label}
@@ -193,23 +193,23 @@ export function WebsitesSection({
               </div>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+            <div className="mt-6 grid grid-cols-1 items-center gap-6 md:grid-cols-[1.02fr_0.98fr] md:gap-8 lg:mt-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
               <div>
-                <h3 className="font-display text-2xl font-semibold leading-snug text-[#030507] sm:text-3xl">
+                <h3 className="font-display text-lg font-semibold leading-snug text-[#030507] sm:text-2xl lg:text-3xl">
                   {activeTrack.headline}
                 </h3>
-                <p className="mt-3 text-base leading-relaxed text-[#4b5563]">
+                <p className="mt-2 text-xs leading-relaxed text-[#4b5563] sm:mt-3 sm:text-sm lg:text-base">
                   {activeTrack.description}
                 </p>
 
-                <ul className="mt-6 space-y-3">
+                <ul className="mt-4 space-y-2 sm:mt-6 sm:space-y-3">
                   {activeTrack.deliverables.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2.5 text-sm font-medium text-[#030507] sm:text-base"
+                      className="flex items-start gap-2.5 text-xs font-medium text-[#030507] sm:text-sm lg:text-base"
                     >
                       <Check
-                        className="mt-0.5 h-5 w-5 shrink-0 text-[#0b6fa4]"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#0b6fa4] sm:h-5 sm:w-5"
                         aria-hidden="true"
                       />
                       <span>{item}</span>
@@ -217,12 +217,12 @@ export function WebsitesSection({
                   ))}
                 </ul>
 
-                <div className="mt-8 flex flex-wrap gap-3">
+                <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
                   <button
                     type="button"
                     data-text={`Plan ${activeTrack.id.toUpperCase()} Website`}
                     onClick={() => onBookClick(activeTrack.interest)}
-                    className="btn-slide btn-slide-cyan min-h-[48px] px-7 text-sm"
+                    className="btn-slide btn-slide-cyan app-tap min-h-[46px] flex-1 px-5 text-xs sm:flex-none sm:px-7 sm:text-sm"
                   >
                     <span className="btn-slide-label">
                       Plan {activeTrack.id.toUpperCase()} Website
@@ -238,10 +238,10 @@ export function WebsitesSection({
                         subtitle: activeTrack.label,
                       })
                     }
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-black/15 bg-white px-6 text-sm font-semibold text-[#030507] transition hover:border-black"
+                    className="app-tap inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full border border-black/15 bg-white px-4 text-xs font-semibold text-[#030507] transition hover:border-black sm:flex-none sm:px-6 sm:text-sm"
                   >
                     <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                    Watch Commercial Reel
+                    Watch Reel
                   </button>
                 </div>
               </div>
@@ -259,31 +259,45 @@ export function WebsitesSection({
                   aria-label={activeTrack.videoLabel}
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-[#030507]/80 px-3.5 py-1 text-xs font-medium text-white backdrop-blur-md">
+                <div className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-[#030507]/80 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md sm:px-3.5 sm:text-xs">
                   {activeTrack.videoLabel}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="anim-row-2 mt-6 hidden grid-cols-3 gap-4 lg:grid">
+          {/* Interactive Commercial Motion Clips Rail on Mobile & Tablet, 3-col Grid on Desktop */}
+          <div className="anim-row-2 -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 no-scrollbar sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-6 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0">
             {[
               {
                 src: "/sociium-3d-commercial-visuals.mp4",
                 label: "3D Product Visuals",
+                subtitle: "Commercial product launches",
               },
               {
                 src: "/sociium-whiskey-sour.mp4",
                 label: "D2C Retail Storytelling",
+                subtitle: "Storefront motion creative",
               },
               {
                 src: "/sociium-reel-futuristic-intelligence.mp4",
                 label: "B2B AI & VORTIQ Motion",
+                subtitle: "Enterprise SaaS visuals",
               },
             ].map((vid) => (
-              <div
+              <button
                 key={vid.src}
-                className="relative aspect-video overflow-hidden rounded-xl border border-black/10 bg-[#030507]"
+                type="button"
+                onClick={() =>
+                  onPlayMedia({
+                    kind: "mp4",
+                    src: vid.src,
+                    title: vid.label,
+                    subtitle: vid.subtitle,
+                  })
+                }
+                aria-label={`Play ${vid.label} commercial clip`}
+                className="app-tap group relative aspect-video w-[72%] shrink-0 snap-start overflow-hidden rounded-xl border border-black/10 bg-[#030507] text-left sm:w-[44%] lg:w-auto"
               >
                 <video
                   src={vid.src}
@@ -293,39 +307,44 @@ export function WebsitesSection({
                   playsInline
                   preload="metadata"
                   aria-label={vid.label}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
-                <span className="absolute bottom-2.5 left-3 rounded-md bg-[#030507]/75 px-2.5 py-1 text-xs font-medium text-white">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507]/75 via-transparent to-transparent"
+                />
+                <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1.5 rounded-md bg-[#030507]/80 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                  <Play className="h-3 w-3 fill-current text-[#67c7f2]" aria-hidden="true" />
                   {vid.label}
                 </span>
-              </div>
+              </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 2. Radial Expanding Transition CTA (Poddster .large-anim translated to SOCIIUM Cyan) */}
+      {/* 2. Radial Expanding Transition CTA */}
       <section
         ref={largeAnimRef}
-        className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#030507] py-24 text-center sm:min-h-[520px]"
+        className="relative flex min-h-[260px] items-center justify-center overflow-hidden bg-[#030507] py-12 text-center sm:min-h-[380px] sm:py-16 lg:min-h-[520px] lg:py-24"
       >
         <div
           aria-hidden="true"
-          className="large-anim-circle pointer-events-none absolute left-1/2 top-1/2 h-[720px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#0b6fa4]/35 via-[#149bdd]/20 to-transparent blur-2xl sm:h-[960px] sm:w-[960px]"
+          className="large-anim-circle pointer-events-none absolute left-1/2 top-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#0b6fa4]/35 via-[#149bdd]/20 to-transparent blur-2xl sm:h-[760px] sm:w-[760px] lg:h-[960px] lg:w-[960px]"
         />
-        <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-8">
-          <div className="space-y-1 font-display text-4xl font-semibold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">
+        <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-8">
+          <div className="space-y-1 font-display text-3xl font-semibold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-7xl lg:leading-[1.02]">
             <div className="large-anim-line">Take it from here</div>
             <div className="large-anim-line">Start building with</div>
             <div className="large-anim-line text-gradient-cyan">SOCIIUM</div>
           </div>
 
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <div className="mt-6 flex flex-wrap justify-center gap-4 sm:mt-10">
             <button
               type="button"
               data-text="Start a Project"
               onClick={() => onBookClick("Website for D2C Brand")}
-              className="btn-slide btn-slide-white min-h-[50px] px-8 text-base"
+              className="btn-slide btn-slide-white app-tap min-h-[46px] px-7 text-sm sm:min-h-[50px] sm:px-8 sm:text-base"
             >
               <span className="btn-slide-label">Start a Project</span>
             </button>
@@ -333,20 +352,20 @@ export function WebsitesSection({
         </div>
       </section>
 
-      {/* 3. Two-Column FAQ Accordion (Poddster .faq-section adapted for SOCIIUM) */}
-      <section className="border-t border-white/10 bg-[#030507] py-20 sm:py-28">
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+      {/* 3. Two-Column FAQ Accordion */}
+      <section className="border-t border-white/10 bg-[#030507] py-12 sm:py-16 lg:py-28">
+        <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
               Frequently asked questions
             </h2>
-            <p className="mt-3 text-base text-[#b0bac5]">
+            <p className="mt-2.5 text-sm text-[#b0bac5] sm:mt-3 sm:text-base">
               Clear answers about Clinical Coffee, Business Couch Show, doctor reel
               shoots, branding, and D2C/B2B websites.
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2 lg:mt-12 lg:gap-4">
             {FAQ_ITEMS.map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
@@ -358,13 +377,13 @@ export function WebsitesSection({
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="flex min-h-[60px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-white/[0.04]"
+                    className="app-tap flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-white/[0.04] sm:min-h-[60px] sm:px-5 sm:py-4"
                   >
-                    <span className="font-display text-sm font-semibold text-white sm:text-base">
+                    <span className="font-display text-xs font-semibold text-white sm:text-sm lg:text-base">
                       {faq.question}
                     </span>
                     <Plus
-                      className={`h-5 w-5 shrink-0 text-[#67c7f2] transition-transform duration-300 ${
+                      className={`h-4 w-4 shrink-0 text-[#67c7f2] transition-transform duration-300 sm:h-5 sm:w-5 ${
                         isOpen ? "rotate-45" : ""
                       }`}
                       aria-hidden="true"
@@ -372,7 +391,7 @@ export function WebsitesSection({
                   </button>
                   <div className={`faq-panel ${isOpen ? "is-open" : ""}`}>
                     <div className="faq-panel-inner">
-                      <p className="px-5 pb-5 text-sm leading-relaxed text-[#b0bac5] sm:text-base">
+                      <p className="px-4 pb-4 text-xs leading-relaxed text-[#b0bac5] sm:px-5 sm:pb-5 sm:text-sm lg:text-base">
                         {faq.answer}
                       </p>
                     </div>

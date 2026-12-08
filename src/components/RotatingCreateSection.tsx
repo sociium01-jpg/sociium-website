@@ -60,19 +60,19 @@ export function RotatingCreateSection() {
   );
 
   return (
-    <section ref={sectionRef} className="bg-[#030507] py-16 sm:py-24">
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+    <section ref={sectionRef} className="bg-[#030507] py-10 sm:py-14 lg:py-24">
+      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Poddster .create__title-2 rotating word header */}
-        <div className="mb-12 flex flex-col items-center justify-center gap-2 text-center md:mb-16 md:flex-row md:gap-3">
-          <h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl">
+        <div className="mb-6 flex flex-col items-center justify-center gap-1.5 text-center md:mb-10 md:flex-row md:gap-3 lg:mb-14">
+          <h2 className="font-display text-2xl font-semibold leading-[1.1] tracking-tight text-white sm:text-4xl lg:text-5xl">
             We help you create
           </h2>
-          <div className="h-[38px] overflow-hidden sm:h-[54px]">
+          <div className="h-[34px] overflow-hidden sm:h-[46px] lg:h-[54px]">
             <div ref={trackRef} className="flex flex-col">
               {[...ROTATING_WORDS, ROTATING_WORDS[0]].map((word, idx) => (
                 <span
                   key={idx}
-                  className="text-gradient-cyan flex h-[38px] items-center justify-center font-display text-3xl font-semibold leading-[1.1] tracking-tight sm:h-[54px] sm:text-5xl md:justify-start"
+                  className="text-gradient-cyan flex h-[34px] items-center justify-center font-display text-2xl font-semibold leading-[1.1] tracking-tight sm:h-[46px] sm:text-4xl md:justify-start lg:h-[54px] lg:text-5xl"
                 >
                   {word}
                 </span>
@@ -81,26 +81,28 @@ export function RotatingCreateSection() {
           </div>
         </div>
 
-        {/* Poddster 3-column framed production cards */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {STRATEGY_CARDS.map((card) => (
+        {/* Horizontal Snap App Rail on Mobile/Tablet, 3-Column Grid on Desktop */}
+        <div className="-mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 no-scrollbar sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+          {STRATEGY_CARDS.map((card, idx) => (
             <article
               key={card.title}
-              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] transition duration-300 hover:border-[#67c7f2]/45"
+              className="group flex w-[82%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] transition duration-300 hover:border-[#67c7f2]/45 sm:w-[48%] lg:w-auto"
             >
-              <div className="p-6">
-                <h3 className="font-display text-xl font-semibold text-white">
+              <div className="p-4 sm:p-5 lg:p-6">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#67c7f2] lg:hidden">
+                  0{idx + 1} · Pillar
+                </span>
+                <h3 className="mt-0.5 font-display text-lg font-semibold text-white sm:text-xl lg:mt-0">
                   {card.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#b0bac5] sm:text-base">
+                <p className="mt-2 text-xs leading-relaxed text-[#b0bac5] sm:text-sm lg:mt-3 lg:text-base">
                   {card.description}
                 </p>
               </div>
-              <div className="relative aspect-[16/10] w-full overflow-hidden">
+              <div className="relative aspect-[16/9] w-full overflow-hidden lg:aspect-[16/10]">
                 <img
                   src={card.image}
                   alt={card.alt}
-                  loading="lazy"
                   width={1200}
                   height={750}
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"

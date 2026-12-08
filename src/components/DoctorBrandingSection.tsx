@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Swiper from "swiper";
 import { Navigation, Scrollbar } from "swiper/modules";
-import { ArrowDown, ArrowUp, Play, Quote } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Play, Quote } from "lucide-react";
 import {
   DOCTOR_BRANDING_SERVICES,
   SPOTLIGHT_SLIDES,
@@ -21,6 +21,7 @@ export function DoctorBrandingSection({
 }: DoctorBrandingSectionProps) {
   const regularCards = DOCTOR_BRANDING_SERVICES.filter((c) => !c.isWide);
   const wideCard = DOCTOR_BRANDING_SERVICES.find((c) => c.isWide);
+  const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
 
   const spotlightRef = useRef<HTMLDivElement>(null);
   const scrollbarRef = useRef<HTMLDivElement>(null);
@@ -49,48 +50,48 @@ export function DoctorBrandingSection({
 
   return (
     <>
-      {/* 1. Social Media & Branding for Doctors (Poddster .grid-large 2x3 + 1 wide asymmetric showcase) */}
+      {/* 1. Social Media & Branding for Doctors */}
       <section
         id="doctor-branding"
-        className="border-t border-white/10 bg-[#030507] py-20 sm:py-28"
+        className="border-t border-white/10 bg-[#030507] py-12 sm:py-16 lg:py-28"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#67c7f2]">
               Social Media &amp; Branding for Doctors
             </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
+            <h2 className="mt-2 font-display text-2xl font-semibold leading-tight tracking-tight text-white sm:mt-3 sm:text-4xl lg:text-5xl">
               More than reels: a complete medical authority system
             </h2>
-            <p className="mt-4 text-base text-[#b0bac5] sm:text-lg">
+            <p className="mt-2.5 text-sm text-[#b0bac5] sm:mt-4 sm:text-base lg:text-lg">
               We empower doctors, clinics, and hospital leaders to educate patients,
               build lasting credibility, and own their digital presence.
             </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {/* Horizontal Snap Deck on Mobile, 2-col on Tablet, 3-col on Desktop */}
+          <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 no-scrollbar md:mx-0 md:mt-10 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:mt-14 lg:grid-cols-3">
             {regularCards.map((card) => (
               <article
                 key={card.id}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] p-6 transition duration-300 hover:border-[#67c7f2]/45"
+                className="group flex w-[82%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] p-4 transition duration-300 hover:border-[#67c7f2]/45 sm:p-5 md:w-auto md:p-6"
               >
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#67c7f2]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#67c7f2] sm:text-xs">
                     {card.eyebrow}
                   </span>
-                  <h3 className="mt-2 font-display text-2xl font-semibold leading-snug text-white">
+                  <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-white sm:mt-2 sm:text-xl lg:text-2xl">
                     {card.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#b0bac5]">
+                  <p className="mt-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-3 sm:text-sm">
                     {card.description}
                   </p>
                 </div>
 
-                <div className="mt-6 aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10">
+                <div className="mt-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 md:mt-6">
                   <img
                     src={card.image}
                     alt={card.imageAlt}
-                    loading="lazy"
                     width={1200}
                     height={750}
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
@@ -98,97 +99,131 @@ export function DoctorBrandingSection({
                 </div>
               </article>
             ))}
-
-            {/* Wide Bottom Anchor Card spanning full grid width (matches Poddster .three-col-grid__item.x-large) */}
-            {wideCard && (
-              <article className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] p-6 md:col-span-2 lg:col-span-3 lg:grid-cols-[0.9fr_1.1fr] lg:p-8">
-                <div className="flex flex-col items-start gap-4">
-                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#67c7f2]">
-                    {wideCard.eyebrow}
-                  </span>
-                  <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
-                    {wideCard.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-[#b0bac5] sm:text-base">
-                    {wideCard.description}
-                  </p>
-                  <button
-                    type="button"
-                    data-text={wideCard.ctaLabel ?? "Book Session"}
-                    onClick={() =>
-                      onBookClick(
-                        wideCard.interest ?? "Social Media & Branding for Doctors"
-                      )
-                    }
-                    className="btn-slide btn-slide-cyan mt-2 min-h-[46px] px-6 text-sm"
-                  >
-                    <span className="btn-slide-label">
-                      {wideCard.ctaLabel ?? "Book Session"}
-                    </span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div className="aspect-[4/5] overflow-hidden rounded-xl border border-white/10">
-                    <img
-                      src="/clinical-coffee-studio.jpg"
-                      alt="Clinical Coffee studio recording"
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="hidden aspect-[4/5] overflow-hidden rounded-xl border border-white/10 sm:block">
-                    <img
-                      src="/founder-aravind-menon.jpg"
-                      alt="Studio direction session"
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="hidden aspect-[4/5] overflow-hidden rounded-xl border border-white/10 sm:block">
-                    <img
-                      src="/business-couch-suit.jpg"
-                      alt="Multi-camera podcast studio"
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                </div>
-              </article>
-            )}
           </div>
+
+          {/* Wide Anchor Card */}
+          {wideCard && (
+            <article className="mt-4 grid grid-cols-1 items-center gap-5 overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] p-4 sm:p-6 md:mt-6 md:grid-cols-[0.95fr_1.05fr] lg:grid-cols-[0.9fr_1.1fr] lg:gap-6 lg:p-8">
+              <div className="flex flex-col items-start gap-3 sm:gap-4">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#67c7f2] sm:text-xs">
+                  {wideCard.eyebrow}
+                </span>
+                <h3 className="font-display text-xl font-semibold text-white sm:text-2xl lg:text-3xl">
+                  {wideCard.title}
+                </h3>
+                <p className="text-xs leading-relaxed text-[#b0bac5] sm:text-sm lg:text-base">
+                  {wideCard.description}
+                </p>
+                <button
+                  type="button"
+                  data-text={wideCard.ctaLabel ?? "Book Session"}
+                  onClick={() =>
+                    onBookClick(
+                      wideCard.interest ?? "Social Media & Branding for Doctors"
+                    )
+                  }
+                  className="btn-slide btn-slide-cyan app-tap mt-1 min-h-[46px] px-6 text-xs sm:text-sm"
+                >
+                  <span className="btn-slide-label">
+                    {wideCard.ctaLabel ?? "Book Session"}
+                  </span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                <div className="aspect-[4/5] overflow-hidden rounded-xl border border-white/10">
+                  <img
+                    src="/clinical-coffee-studio.jpg"
+                    alt="Clinical Coffee studio recording"
+                    loading="lazy"
+                    width={900}
+                    height={1125}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="aspect-[4/5] overflow-hidden rounded-xl border border-white/10">
+                  <img
+                    src="/founder-aravind-menon.jpg"
+                    alt="Studio direction session"
+                    loading="lazy"
+                    width={900}
+                    height={1125}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="aspect-[4/5] overflow-hidden rounded-xl border border-white/10">
+                  <img
+                    src="/business-couch-suit.jpg"
+                    alt="Multi-camera podcast studio"
+                    loading="lazy"
+                    width={900}
+                    height={1125}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+            </article>
+          )}
         </div>
       </section>
 
-      {/* 2. How It Works (Poddster .explain split sticky video + 4-step workflow) */}
-      <section className="border-t border-white/10 bg-[#030507] py-20 sm:py-28">
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+      {/* 2. How It Works (Interactive Compact Stepper on Mobile/Tablet + Full Timeline on Desktop) */}
+      <section className="border-t border-white/10 bg-[#030507] py-12 sm:py-16 lg:py-28">
+        <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-xl">
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#67c7f2]">
               Doctor &amp; Podcast Workflow
             </span>
-            <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+            <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-white sm:mt-2 sm:text-4xl lg:text-5xl">
               How it works
             </h2>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-14">
+          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[0.95fr_1.05fr] md:items-start md:gap-10 lg:mt-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
             <div className="divide-y divide-white/15 border-y border-white/15">
-              {WORKFLOW_STEPS.map((item) => (
-                <div key={item.step} className="py-6">
-                  <div className="flex items-center gap-3">
-                    <span className="font-display text-xs font-bold tracking-widest text-[#67c7f2]">
-                      {item.step}
-                    </span>
-                    <h3 className="font-display text-lg font-semibold text-white">
-                      {item.title}
-                    </h3>
+              {WORKFLOW_STEPS.map((item, idx) => {
+                const isActive = activeStepIdx === idx;
+                return (
+                  <div key={item.step} className="py-2 lg:py-5">
+                    <button
+                      type="button"
+                      aria-expanded={isActive}
+                      onClick={() => setActiveStepIdx(idx)}
+                      className="app-tap flex min-h-[48px] w-full items-center justify-between gap-3 py-1.5 text-left"
+                    >
+                      <span className="flex items-center gap-3">
+                        <span
+                          className={`font-display text-xs font-bold tracking-widest ${
+                            isActive ? "text-[#67c7f2]" : "text-white/50 lg:text-[#67c7f2]"
+                          }`}
+                        >
+                          {item.step}
+                        </span>
+                        <span className="font-display text-base font-semibold text-white sm:text-lg">
+                          {item.title}
+                        </span>
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-[#67c7f2] transition-transform duration-300 lg:hidden ${
+                          isActive ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <div
+                      className={`faq-panel lg:!grid-rows-[1fr] ${
+                        isActive ? "is-open" : ""
+                      }`}
+                    >
+                      <div className="faq-panel-inner">
+                        <p className="pt-1 pb-2 text-xs leading-relaxed text-[#b0bac5] sm:text-sm lg:pt-1.5 lg:pb-0 lg:text-base">
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-[#b0bac5] sm:text-base">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14] lg:sticky lg:top-24 lg:min-h-[430px]">
@@ -218,22 +253,22 @@ export function DoctorBrandingSection({
                     subtitle: "Studio workflows plus VaidyaQ readiness",
                   })
                 }
-                className="absolute bottom-5 left-5 flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-[#030507]/85 text-white backdrop-blur-md transition hover:border-[#67c7f2] hover:bg-white hover:text-[#030507]"
+                className="app-tap absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-[#030507]/85 text-white backdrop-blur-md transition hover:border-[#67c7f2] hover:bg-white hover:text-[#030507] sm:bottom-5 sm:left-5 sm:h-14 sm:w-14"
               >
-                <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
+                <Play className="ml-0.5 h-5 w-5 fill-current sm:h-6 sm:w-6" aria-hidden="true" />
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Full-Viewport Editorial Impact & Founder Spotlight (Poddster .testimonials-section structure with verified proof) */}
+      {/* 3. Full-Viewport Editorial Impact & Founder Spotlight */}
       <section className="relative overflow-hidden border-t border-white/10 bg-[#030507]">
         <div ref={spotlightRef} className="swiper">
           <div className="swiper-wrapper">
             {SPOTLIGHT_SLIDES.map((slide) => (
               <div key={slide.id} className="swiper-slide">
-                <div className="relative flex min-h-[540px] items-center py-20 lg:min-h-[620px]">
+                <div className="relative flex min-h-[360px] items-center py-12 pb-16 sm:min-h-[440px] sm:py-16 lg:min-h-[620px] lg:py-20">
                   <img
                     src={slide.bgImage}
                     alt={slide.name}
@@ -243,38 +278,38 @@ export function DoctorBrandingSection({
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-r from-[#030507] via-[#030507]/85 to-[#030507]/40"
+                    className="absolute inset-0 bg-gradient-to-r from-[#030507] via-[#030507]/85 to-[#030507]/45"
                   />
 
-                  <div className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+                  <div className="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
                     <div className="max-w-2xl">
                       <Quote
-                        className="h-9 w-9 text-[#67c7f2]"
+                        className="h-7 w-7 text-[#67c7f2] sm:h-9 sm:w-9"
                         aria-hidden="true"
                       />
-                      <span className="mt-4 block text-xs font-semibold uppercase tracking-[0.14em] text-[#67c7f2]">
+                      <span className="mt-3 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#67c7f2] sm:mt-4 sm:text-xs">
                         {slide.tag}
                       </span>
-                      <h2 className="mt-3 font-display text-2xl font-semibold leading-snug text-white sm:text-4xl">
+                      <h2 className="mt-2 font-display text-xl font-semibold leading-snug text-white sm:mt-3 sm:text-3xl lg:text-4xl">
                         {slide.headline}
                       </h2>
-                      <p className="mt-4 text-base leading-relaxed text-[#c6d0db]">
+                      <p className="mt-3 text-xs leading-relaxed text-[#c6d0db] sm:mt-4 sm:text-sm lg:text-base">
                         {slide.body}
                       </p>
 
-                      <div className="mt-8 flex items-center gap-4">
+                      <div className="mt-6 flex items-center gap-3.5 sm:mt-8 sm:gap-4">
                         <img
                           src={slide.avatar}
                           alt={slide.name}
                           width={64}
                           height={64}
-                          className="h-14 w-14 rounded-full border border-white/25 object-cover"
+                          className="h-12 w-12 rounded-full border border-white/25 object-cover sm:h-14 sm:w-14"
                         />
                         <div>
-                          <p className="font-display text-base font-semibold text-white">
+                          <p className="font-display text-sm font-semibold text-white sm:text-base">
                             {slide.name}
                           </p>
-                          <p className="text-sm text-[#b0bac5]">{slide.role}</p>
+                          <p className="text-xs text-[#b0bac5] sm:text-sm">{slide.role}</p>
                         </div>
                       </div>
                     </div>
@@ -284,8 +319,8 @@ export function DoctorBrandingSection({
             ))}
           </div>
 
-          {/* Right Vertical Navigation matching Poddster .testimonials__nav */}
-          <div className="pointer-events-none absolute inset-y-0 right-5 z-20 flex flex-col items-center justify-center gap-4 sm:right-10">
+          {/* Positioned bottom-right on phone/tablet so text stays unobstructed, vertically centered on desktop */}
+          <div className="pointer-events-none absolute bottom-4 right-4 z-20 flex flex-row items-center gap-2 sm:inset-y-0 sm:bottom-auto sm:right-8 sm:flex-col sm:justify-center sm:gap-4 lg:right-10">
             <div
               ref={scrollbarRef}
               className="hidden h-44 w-[2px] rounded-full bg-white/20 sm:block"
@@ -295,7 +330,7 @@ export function DoctorBrandingSection({
                 ref={prevRef}
                 type="button"
                 aria-label="Previous spotlight"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#16181c]/90 text-white backdrop-blur-md transition hover:bg-white hover:text-[#030507]"
+                className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#16181c]/90 text-white backdrop-blur-md transition hover:bg-white hover:text-[#030507]"
               >
                 <ArrowUp className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -303,7 +338,7 @@ export function DoctorBrandingSection({
                 ref={nextRef}
                 type="button"
                 aria-label="Next spotlight"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#16181c]/90 text-white backdrop-blur-md transition hover:bg-white hover:text-[#030507]"
+                className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#16181c]/90 text-white backdrop-blur-md transition hover:bg-white hover:text-[#030507]"
               >
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>

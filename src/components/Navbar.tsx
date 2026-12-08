@@ -35,11 +35,11 @@ export function Navbar({ onBookClick }: NavbarProps) {
 
   return (
     <>
-      {/* Top Announcement Ticker (matches Poddster .track bar in SOCIIUM Cyan) */}
-      <div className="sociium-ticker-bg marquee-wrapper relative z-50 flex h-[32px] w-full items-center overflow-hidden">
+      {/* Top Announcement Ticker (compact on mobile/tablet) */}
+      <div className="sociium-ticker-bg marquee-wrapper relative z-50 flex h-[28px] w-full items-center overflow-hidden lg:h-[32px]">
         <a
           href="#podcasts"
-          className="flex w-full items-center overflow-hidden text-xs font-medium tracking-wide text-white no-underline"
+          className="flex w-full items-center overflow-hidden text-[11px] font-medium tracking-wide text-white no-underline lg:text-xs"
         >
           <div className="marquee-track flex items-center gap-8">
             {Array.from({ length: 8 }).map((_, idx) => (
@@ -58,12 +58,12 @@ export function Navbar({ onBookClick }: NavbarProps) {
       </div>
 
       {/* Sticky Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/15 bg-[#030507]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-[64px] w-full max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8">
+      <header className="sticky top-0 z-40 border-b border-white/15 bg-[#030507]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[56px] w-full max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-[64px] lg:gap-4 lg:px-8">
           <a
             href="#top"
             aria-label="SOCIIUM Home"
-            className="flex shrink-0 items-center py-1"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center py-1"
             onClick={handleNavClick}
           >
             <img
@@ -71,7 +71,7 @@ export function Navbar({ onBookClick }: NavbarProps) {
               alt="SOCIIUM"
               width={144}
               height={38}
-              className="h-8 w-auto object-contain sm:h-9"
+              className="h-7 w-auto object-contain sm:h-8 lg:h-9"
             />
           </a>
 
@@ -160,13 +160,20 @@ export function Navbar({ onBookClick }: NavbarProps) {
             </a>
           </nav>
 
-          {/* Desktop CTA & Mobile Trigger */}
-          <div className="flex items-center gap-3">
+          {/* Desktop CTA & Mobile/Tablet Compact App Controls */}
+          <div className="flex items-center gap-2 lg:gap-3">
             <a
               href="tel:+918008393915"
               className="hidden min-h-[44px] items-center px-2 text-sm font-medium text-[#b0bac5] transition hover:text-white xl:inline-flex"
             >
               +91 80083 93915
+            </a>
+
+            <a
+              href="tel:+918008393915"
+              className="app-tap inline-flex min-h-[44px] items-center rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-white transition hover:border-[#67c7f2] lg:hidden"
+            >
+              Call Studio
             </a>
 
             <button
@@ -183,12 +190,18 @@ export function Navbar({ onBookClick }: NavbarProps) {
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white lg:hidden"
+              className="app-tap inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-semibold text-white lg:hidden"
             >
               {mobileOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
+                <>
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  <span>Close</span>
+                </>
               ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
+                <>
+                  <Menu className="h-4 w-4" aria-hidden="true" />
+                  <span>Menu</span>
+                </>
               )}
             </button>
           </div>
@@ -198,7 +211,7 @@ export function Navbar({ onBookClick }: NavbarProps) {
         {mobileOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="flex max-h-[calc(100dvh-96px)] flex-col overflow-y-auto border-t border-white/15 bg-[#030507] px-5 py-5 lg:hidden"
+            className="flex max-h-[calc(100dvh-96px)] flex-col overflow-y-auto border-t border-white/15 bg-[#030507] px-5 py-4 pb-24 lg:hidden"
           >
             <a
               href="#podcasts"

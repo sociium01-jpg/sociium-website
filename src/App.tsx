@@ -12,6 +12,7 @@ import { WebsitesSection } from "./components/WebsitesSection";
 import { JournalSection } from "./components/JournalSection";
 import { EmbeddedContactSection } from "./components/EmbeddedContactSection";
 import { Footer } from "./components/Footer";
+import { MobileAppDock } from "./components/MobileAppDock";
 import {
   VideoLightboxModal,
   type LightboxMedia,
@@ -114,6 +115,9 @@ export function App() {
 
       {/* 9. Footer */}
       <Footer onBookClick={handleBookClick} />
+
+      {/* Mobile & Tablet Floating App Navigation Dock */}
+      <MobileAppDock onBookClick={handleBookClick} />
 
       {/* Modals for Embedded YouTube Episodes, Portrait Shorts, Studio Reels & Journal Reading */}
       <VideoLightboxModal
