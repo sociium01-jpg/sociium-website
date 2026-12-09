@@ -316,7 +316,6 @@
   --tilt-ry: 0deg;
   --mx: 50%;
   --my: 50%;
-  transform-style: preserve-3d;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 250ms ease, box-shadow 280ms ease;
 }
 

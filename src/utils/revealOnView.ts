@@ -1,16 +1,19 @@
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface RevealOptions {
   y?: number;
+  scale?: number;
   stagger?: number;
   duration?: number;
-  rootMargin?: string;
 }
 
 /**
- * Animates matching child elements when their container enters (or has passed)
- * the viewport via IntersectionObserver, avoiding ScrollTrigger offset staleness
- * across dynamic carousels and instant anchor jumps.
+ * Triggers noticeable card-grid entrance animations precisely when the section
+ * enters the visible viewport (never pre-firing 160px off-screen), while ensuring
+ * elements jumped past via anchor links remain immediately visible.
  */
 export function observeRevealGroup(
   container: HTMLElement | null,
@@ -26,10 +29,10 @@ export function observeRevealGroup(
   if (targets.length === 0) return () => {};
 
   const {
-    y = 22,
-    stagger = 0.075,
-    duration = 0.58,
-    rootMargin = "160px 0px",
+    y = 42,
+    scale = 0.94,
+    stagger = 0.09,
+    duration = 0.72,
   } = options;
 
   let revealed = false;
@@ -40,36 +43,37 @@ export function observeRevealGroup(
     gsap.killTweensOf(targets);
     gsap.fromTo(
       targets,
-      { y, opacity: 0 },
+      { y, scale, opacity: 0.15 },
       {
         y: 0,
+        scale: 1,
         opacity: 1,
         stagger,
         duration,
-        ease: "power2.out",
+        ease: "power3.out",
         clearProps: "transform,opacity",
         overwrite: "auto",
       }
     );
   };
 
-  // Already in or above viewport on mount — reveal without hiding.
+  // Trigger at the visible viewport threshold; if user jumped past section, animate smoothly from subtle offset immediately.
   const initialRect = container.getBoundingClientRect();
-  if (initialRect.top <= window.innerHeight + 120) {
+  if (initialRect.top <= window.innerHeight * 0.9) {
     revealNow();
     return () => {
       gsap.killTweensOf(targets);
     };
   }
 
-  gsap.set(targets, { y, opacity: 0 });
+  gsap.set(targets, { y, scale, opacity: 0.15 });
 
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (
           entry.isIntersecting ||
-          entry.boundingClientRect.top <= window.innerHeight + 160
+          entry.boundingClientRect.top <= window.innerHeight * 0.92
         ) {
           revealNow();
           observer.disconnect();
@@ -77,7 +81,7 @@ export function observeRevealGroup(
         }
       }
     },
-    { rootMargin, threshold: 0.01 }
+    { rootMargin: "0px 0px -8% 0px", threshold: 0.04 }
   );
 
   observer.observe(container);
@@ -85,5 +89,48 @@ export function observeRevealGroup(
   return () => {
     observer.disconnect();
     gsap.killTweensOf(targets);
+  };
+}
+
+/**
+ * Adds subtle scrubbed multi-column vertical drift across desktop/tablet card grids
+ * so cards visibly float at layered depths while scrolling.
+ */
+export function bindParallaxCardDrift(
+  container: HTMLElement | null,
+  selector: string
+): () => void {
+  if (!container) return () => {};
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return () => {};
+  }
+
+  const mm = gsap.matchMedia();
+  mm.add("(min-width: 768px)", () => {
+    const cards = Array.from(container.querySelectorAll<HTMLElement>(selector));
+    cards.forEach((card, idx) => {
+      const mod = idx % 3;
+      const fromY = mod === 0 ? 18 : mod === 1 ? -12 : 24;
+      const toY = mod === 0 ? -16 : mod === 1 ? 14 : -22;
+
+      gsap.fromTo(
+        card,
+        { y: fromY },
+        {
+          y: toY,
+          ease: "none",
+          scrollTrigger: {
+            trigger: container,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.65,
+          },
+        }
+      );
+    });
+  });
+
+  return () => {
+    mm.revert();
   };
 }

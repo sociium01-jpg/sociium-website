@@ -6,9 +6,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowLeft, ArrowRight, Check, Play } from "lucide-react";
 import { DOCTOR_SHORTS, type ServiceInterest } from "../data/sociiumData";
+import { AutoPlayVideo } from "./AutoPlayVideo";
 import { Tilt3DCard } from "./Tilt3DCard";
 import { YouTubeEmbedFrame } from "./YouTubeEmbedFrame";
 import type { LightboxMedia } from "./VideoLightboxModal";
+import { observeRevealGroup } from "../utils/revealOnView";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -53,6 +55,14 @@ export function DoctorReelsSection({
       (short) => getReelCategory(short.speaker) === reelFilter
     );
   }, [reelFilter]);
+
+  useEffect(() => {
+    return observeRevealGroup(sectionRef.current, ".reel-card-anim", {
+      y: 42,
+      scale: 0.94,
+      stagger: 0.08,
+    });
+  }, []);
 
   useGSAP(
     () => {
@@ -183,12 +193,16 @@ export function DoctorReelsSection({
                 const isPlayingInline = activeInlineShortId === short.id;
                 return (
                   <div key={short.id} className="swiper-slide">
-                    <div className="flex flex-col gap-2.5 sm:gap-3.5">
-                      <Tilt3DCard className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14] hover:border-[#67c7f2]/55">
+                    <div className="reel-card-anim flex flex-col gap-2.5 sm:gap-3.5">
+                      <Tilt3DCard
+                        disabled={isPlayingInline}
+                        className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14] hover:border-[#67c7f2]/55"
+                      >
                         {isPlayingInline ? (
                           <YouTubeEmbedFrame
                             youtubeId={short.youtubeId}
                             title={short.topic}
+                            poster={short.thumbnail}
                             onClose={() => setActiveInlineShortId(null)}
                             closeLabel={`Close ${short.speaker} reel player`}
                             compact
@@ -321,15 +335,11 @@ export function DoctorReelsSection({
           {/* Right Loop Video Card with Parallax & Frosted Glass Pill */}
           <div ref={batchPreviewRef}>
             <Tilt3DCard className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14] lg:min-h-[460px]">
-              <video
+              <AutoPlayVideo
                 src="/sociium-brand-journey.mp4"
                 poster="/clinical-coffee-studio.jpg"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                aria-label="Doctor reel production and editing showcase"
+                preload="auto"
+                ariaLabel="Doctor reel production and editing showcase"
                 className="h-full w-full object-cover"
               />
               <div

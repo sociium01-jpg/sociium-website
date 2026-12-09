@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Tilt3DCard } from "./Tilt3DCard";
-import { observeRevealGroup } from "../utils/revealOnView";
+import { bindParallaxCardDrift, observeRevealGroup } from "../utils/revealOnView";
 
 gsap.registerPlugin(useGSAP);
 
@@ -43,10 +43,16 @@ export function RotatingCreateSection() {
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    return observeRevealGroup(sectionRef.current, ".pillar-card-anim", {
-      y: 22,
-      stagger: 0.09,
+    const cleanReveal = observeRevealGroup(sectionRef.current, ".pillar-card-anim", {
+      y: 44,
+      scale: 0.94,
+      stagger: 0.11,
     });
+    const cleanDrift = bindParallaxCardDrift(sectionRef.current, ".pillar-drift-wrap");
+    return () => {
+      cleanReveal();
+      cleanDrift();
+    };
   }, []);
 
   useGSAP(
@@ -95,12 +101,13 @@ export function RotatingCreateSection() {
         {/* Horizontal Snap App Rail on Mobile/Tablet, Interactive 3D Grid on Desktop */}
         <div className="-mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 no-scrollbar sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
           {STRATEGY_CARDS.map((card, idx) => (
-            <Tilt3DCard
+            <div
               key={card.title}
-              className="pillar-card-anim flex w-[82%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] hover:border-[#67c7f2]/55 sm:w-[48%] lg:w-auto"
+              className="pillar-drift-wrap flex w-[82%] shrink-0 snap-start sm:w-[48%] lg:w-auto"
             >
-              <article className="flex h-full flex-col justify-between">
-                <div className="p-4 sm:p-5 lg:p-6">
+              <Tilt3DCard className="pillar-card-anim flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] hover:border-[#67c7f2]/55">
+                <article className="flex h-full flex-col justify-between">
+                  <div className="p-4 sm:p-5 lg:p-6">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#67c7f2] lg:hidden">
                     0{idx + 1} · Pillar
                   </span>
@@ -125,7 +132,8 @@ export function RotatingCreateSection() {
                   />
                 </div>
               </article>
-            </Tilt3DCard>
+              </Tilt3DCard>
+            </div>
           ))}
         </div>
       </div>

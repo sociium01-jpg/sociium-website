@@ -13,7 +13,7 @@ import {
 } from "../data/sociiumData";
 import { Tilt3DCard } from "./Tilt3DCard";
 import type { LightboxMedia } from "./VideoLightboxModal";
-import { observeRevealGroup } from "../utils/revealOnView";
+import { bindParallaxCardDrift, observeRevealGroup } from "../utils/revealOnView";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -37,10 +37,16 @@ export function DoctorBrandingSection({
   const nextRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    return observeRevealGroup(brandingRef.current, ".branding-card-anim", {
-      y: 22,
-      stagger: 0.08,
+    const cleanReveal = observeRevealGroup(brandingRef.current, ".branding-card-anim", {
+      y: 46,
+      scale: 0.94,
+      stagger: 0.12,
     });
+    const cleanDrift = bindParallaxCardDrift(brandingRef.current, ".branding-drift-wrap");
+    return () => {
+      cleanReveal();
+      cleanDrift();
+    };
   }, []);
 
   useGSAP(
@@ -110,34 +116,36 @@ export function DoctorBrandingSection({
           {/* Horizontal Snap Deck on Mobile, 2-col on Tablet, 3-col Interactive 3D Grid on Desktop */}
           <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 no-scrollbar md:mx-0 md:mt-10 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:mt-14 lg:grid-cols-3">
             {regularCards.map((card) => (
-              <Tilt3DCard
+              <div
                 key={card.id}
-                className="branding-card-anim flex w-[82%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] p-4 hover:border-[#67c7f2]/55 sm:p-5 md:w-auto md:p-6"
+                className="branding-drift-wrap flex w-[82%] shrink-0 snap-start md:w-auto"
               >
-                <article className="flex h-full flex-col justify-between">
-                  <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#67c7f2] sm:text-xs">
-                      {card.eyebrow}
-                    </span>
-                    <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-white sm:mt-2 sm:text-xl lg:text-2xl">
-                      {card.title}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-3 sm:text-sm">
-                      {card.description}
-                    </p>
-                  </div>
+                <Tilt3DCard className="branding-card-anim flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#16181c] p-4 hover:border-[#67c7f2]/55 sm:p-5 md:p-6">
+                  <article className="flex h-full flex-col justify-between">
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#67c7f2] sm:text-xs">
+                        {card.eyebrow}
+                      </span>
+                      <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-white sm:mt-2 sm:text-xl lg:text-2xl">
+                        {card.title}
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-3 sm:text-sm">
+                        {card.description}
+                      </p>
+                    </div>
 
-                  <div className="mt-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 md:mt-6">
-                    <img
-                      src={card.image}
-                      alt={card.imageAlt}
-                      width={1200}
-                      height={750}
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                </article>
-              </Tilt3DCard>
+                    <div className="mt-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 md:mt-6">
+                      <img
+                        src={card.image}
+                        alt={card.imageAlt}
+                        width={1200}
+                        height={750}
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      />
+                    </div>
+                  </article>
+                </Tilt3DCard>
+              </div>
             ))}
           </div>
 

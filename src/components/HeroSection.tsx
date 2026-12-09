@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { MapPin, Maximize2, Pause, Play } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,6 +8,7 @@ import {
   PODCAST_SHOWS,
   type ServiceInterest,
 } from "../data/sociiumData";
+import { AutoPlayVideo } from "./AutoPlayVideo";
 import { Tilt3DCard } from "./Tilt3DCard";
 import { YouTubeEmbedFrame } from "./YouTubeEmbedFrame";
 import type { LightboxMedia } from "./VideoLightboxModal";
@@ -32,6 +33,10 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
 
   const glimpseShow =
     PODCAST_SHOWS.find((s) => s.id === glimpseShowId) ?? PODCAST_SHOWS[0];
+
+  const handleHeroVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    bgVideoRef.current = el;
+  }, []);
 
   useGSAP(
     () => {
@@ -87,15 +92,12 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <video
-          ref={bgVideoRef}
+        <AutoPlayVideo
+          onVideoElement={handleHeroVideoRef}
+          manualPaused={!bgPlaying}
           src="/sociium-hero-film.mp4"
           poster="/clinical-coffee-studio.jpg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
+          preload="auto"
           className="h-full w-full scale-105 object-cover object-center opacity-50 sm:opacity-55 lg:opacity-65"
         />
         {/* Multi-layer contrast scrims keeping crisp WCAG AAA readability */}
@@ -202,7 +204,12 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
 
           {/* Right Column: Interactive Liquid-Glass Podcast Glimpse Portal */}
           <div className="hero-stagger w-full md:max-w-[600px] lg:max-w-none">
-            <Tilt3DCard className="liquid-glass overflow-hidden rounded-2xl border border-white/20 p-3 sm:rounded-3xl sm:p-4">
+            <Tilt3DCard
+              disabled={inlinePreviewPlaying}
+              className={`overflow-hidden rounded-2xl border border-white/20 p-3 sm:rounded-3xl sm:p-4 ${
+                inlinePreviewPlaying ? "bg-[#0b0f14]" : "liquid-glass"
+              }`}
+            >
               {/* Top Glimpse Switcher */}
               <div className="flex items-center justify-between gap-2 pb-3">
                 <div
@@ -257,11 +264,18 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
               </div>
 
               {/* Podcast Studio Preview Frame / Instant Player */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/15 bg-black">
+              <div
+                className={`relative w-full overflow-hidden rounded-xl border border-white/15 bg-black ${
+                  inlinePreviewPlaying
+                    ? "aspect-[4/3] min-h-[260px] sm:aspect-[16/10] sm:min-h-[280px]"
+                    : "aspect-[16/10]"
+                }`}
+              >
                 {inlinePreviewPlaying ? (
                   <YouTubeEmbedFrame
                     youtubeId={glimpseShow.featuredVideoId}
                     title={`${glimpseShow.name} podcast glimpse`}
+                    poster={glimpseShow.image}
                     onClose={() => setInlinePreviewPlaying(false)}
                     compact
                   />

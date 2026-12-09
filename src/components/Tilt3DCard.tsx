@@ -5,22 +5,24 @@ interface Tilt3DCardProps {
   className?: string;
   maxTiltDeg?: number;
   lightMode?: boolean;
+  disabled?: boolean;
 }
 
 /**
  * Interactive 3D perspective card with cursor-tracked specular glass sheen
- * on fine pointers, gracefully preserving flat stability under reduced motion or touch.
+ * on fine pointers, flattening automatically when active media playback or reduced motion requires a planar GPU layer.
  */
 export function Tilt3DCard({
   children,
   className = "",
   maxTiltDeg = 4.5,
   lightMode = false,
+  disabled = false,
 }: Tilt3DCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") return;
+    if (disabled || e.pointerType !== "mouse") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const el = cardRef.current;
@@ -51,11 +53,16 @@ export function Tilt3DCard({
       ref={cardRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`card-3d-shell group relative ${
-        lightMode ? "card-3d-light" : "card-3d-dark"
-      } ${className}`}
+      className={`${
+        disabled ? "relative" : "card-3d-shell group relative"
+      } ${lightMode ? "card-3d-light" : "card-3d-dark"} ${className}`}
     >
-      <div aria-hidden="true" className="card-3d-sheen pointer-events-none absolute inset-0 z-10 rounded-[inherit]" />
+      {!disabled && (
+        <div
+          aria-hidden="true"
+          className="card-3d-sheen pointer-events-none absolute inset-0 z-10 rounded-[inherit]"
+        />
+      )}
       {children}
     </div>
   );

@@ -60,7 +60,7 @@ export function VideoLightboxModal({ media, onClose }: VideoLightboxModalProps) 
       }}
     >
       <div
-        className={`liquid-glass relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/20 shadow-2xl ${
+        className={`relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/20 bg-[#0b0f14] shadow-2xl ${
           isPortrait ? "max-w-[400px]" : "max-w-5xl"
         }`}
       >
@@ -117,6 +117,9 @@ export function VideoLightboxModal({ media, onClose }: VideoLightboxModalProps) 
               controls
               autoPlay
               playsInline
+              onLoadedData={(e) => {
+                e.currentTarget.play().catch(() => {});
+              }}
             />
           )}
         </div>

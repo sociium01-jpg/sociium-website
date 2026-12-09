@@ -51,18 +51,31 @@ export function PodcastShowcaseSection({
       : PODCAST_EPISODES.filter((ep) => ep.show === episodeFilter);
 
   useEffect(() => {
-    return observeRevealGroup(sectionRef.current, ".podcast-stat-tile", {
-      y: 16,
-      stagger: 0.07,
+    const c2 = observeRevealGroup(sectionRef.current, ".podcast-stat-tile", {
+      y: 34,
+      scale: 0.94,
+      stagger: 0.1,
     });
+    return () => {
+      c2();
+    };
   }, [activeShowId]);
 
   useEffect(() => {
-    return observeRevealGroup(episodesSectionRef.current, ".episodes-header-anim", {
-      y: 18,
-      stagger: 0.08,
+    const c1 = observeRevealGroup(episodesSectionRef.current, ".episodes-header-anim", {
+      y: 34,
+      scale: 0.96,
     });
-  }, []);
+    const c2 = observeRevealGroup(episodesSectionRef.current, ".episode-slide-card", {
+      y: 42,
+      scale: 0.94,
+      stagger: 0.09,
+    });
+    return () => {
+      c1();
+      c2();
+    };
+  }, [episodeFilter]);
 
   useEffect(() => {
     if (!swiperContainerRef.current) return;
@@ -173,18 +186,22 @@ export function PodcastShowcaseSection({
             </a>
           </div>
 
-          {/* Glass Showcase Frame: Tablet & Desktop side-by-side */}
+          {/* Glass Showcase Frame: Flattens cleanly whenever inline video is active */}
           <Tilt3DCard
             maxTiltDeg={2.2}
-            className="liquid-glass relative mt-4 overflow-hidden rounded-2xl border border-white/15 sm:mt-6 sm:rounded-3xl"
+            disabled={Boolean(inlineVideoId)}
+            className={`relative mt-4 overflow-hidden rounded-2xl border border-white/15 sm:mt-6 sm:rounded-3xl ${
+              inlineVideoId ? "bg-[#0b0f14]" : "liquid-glass"
+            }`}
           >
             <div className="grid grid-cols-1 md:grid-cols-[1.08fr_0.92fr] lg:grid-cols-[1.15fr_0.85fr]">
               {/* Left Media Frame: Guaranteed explicit sizing + YouTubeEmbedFrame */}
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-black md:aspect-auto md:h-full md:min-h-[420px] lg:min-h-[490px]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-black sm:aspect-[16/9] md:aspect-auto md:h-full md:min-h-[420px] lg:min-h-[490px]">
                 {inlineVideoId === activeShow.featuredVideoId ? (
                   <YouTubeEmbedFrame
                     youtubeId={activeShow.featuredVideoId}
                     title={`${activeShow.name} featured episode`}
+                    poster={activeShow.image}
                     onClose={() => setInlineVideoId(null)}
                     closeLabel="Close inline episode player"
                   />
@@ -326,7 +343,7 @@ export function PodcastShowcaseSection({
                   <div key={ep.id} className="swiper-slide">
                     <Tilt3DCard
                       lightMode
-                      className="overflow-hidden rounded-2xl border border-black/10 bg-[#0b0f14] shadow-xl sm:rounded-3xl"
+                      className="episode-slide-card overflow-hidden rounded-2xl border border-black/10 bg-[#0b0f14] shadow-xl sm:rounded-3xl"
                     >
                       <article className="relative aspect-[4/3] w-full sm:aspect-[16/9]">
                         <img

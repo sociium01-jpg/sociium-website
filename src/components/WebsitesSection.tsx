@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -8,8 +8,10 @@ import {
   WEB_SHOWCASE_TRACKS,
   type ServiceInterest,
 } from "../data/sociiumData";
+import { AutoPlayVideo } from "./AutoPlayVideo";
 import { Tilt3DCard } from "./Tilt3DCard";
 import type { LightboxMedia } from "./VideoLightboxModal";
+import { bindParallaxCardDrift, observeRevealGroup } from "../utils/revealOnView";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -30,6 +32,19 @@ export function WebsitesSection({
   const activeTrack =
     WEB_SHOWCASE_TRACKS.find((t) => t.id === activeTrackId) ??
     WEB_SHOWCASE_TRACKS[0];
+
+  useEffect(() => {
+    const cleanReveal = observeRevealGroup(animGridRef.current, ".web-clip-anim", {
+      y: 42,
+      scale: 0.94,
+      stagger: 0.11,
+    });
+    const cleanDrift = bindParallaxCardDrift(animGridRef.current, ".web-clip-drift");
+    return () => {
+      cleanReveal();
+      cleanDrift();
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -56,11 +71,11 @@ export function WebsitesSection({
           },
         });
         gsap.from(".anim-center-card", {
-          scale: 0.88,
-          opacity: 0.75,
+          scale: 0.92,
+          y: 36,
           scrollTrigger: {
             trigger: animGridRef.current,
-            start: "top 75%",
+            start: "top 85%",
             end: "center center",
             scrub: 0.8,
           },
@@ -252,20 +267,31 @@ export function WebsitesSection({
                 lightMode
                 className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-black/10 bg-[#030507] shadow-xl"
               >
-                <video
-                  key={activeTrack.videoSrc}
-                  src={activeTrack.videoSrc}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  aria-label={activeTrack.videoLabel}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute bottom-3 left-3 z-10 rounded-full border border-white/20 bg-[#030507]/80 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md sm:px-3.5 sm:text-xs">
-                  {activeTrack.videoLabel}
-                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onPlayMedia({
+                      kind: "mp4",
+                      src: activeTrack.videoSrc,
+                      title: activeTrack.videoLabel,
+                      subtitle: activeTrack.label,
+                    })
+                  }
+                  aria-label={`Expand ${activeTrack.videoLabel} reel`}
+                  className="app-tap relative block h-full w-full text-left"
+                >
+                  <AutoPlayVideo
+                    key={activeTrack.videoSrc}
+                    src={activeTrack.videoSrc}
+                    preload="auto"
+                    ariaLabel={activeTrack.videoLabel}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#030507]/80 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md sm:px-3.5 sm:text-xs">
+                    <Play className="h-3 w-3 fill-current text-[#67c7f2]" aria-hidden="true" />
+                    {activeTrack.videoLabel}
+                  </div>
+                </button>
               </Tilt3DCard>
             </div>
           </div>
@@ -289,44 +315,44 @@ export function WebsitesSection({
                 subtitle: "Enterprise SaaS visuals",
               },
             ].map((vid) => (
-              <Tilt3DCard
+              <div
                 key={vid.src}
-                lightMode
-                className="w-[72%] shrink-0 snap-start overflow-hidden rounded-xl border border-black/10 bg-[#030507] sm:w-[44%] lg:w-auto"
+                className="web-clip-drift w-[72%] shrink-0 snap-start sm:w-[44%] lg:w-auto"
               >
-                <button
-                  type="button"
-                  onClick={() =>
-                    onPlayMedia({
-                      kind: "mp4",
-                      src: vid.src,
-                      title: vid.label,
-                      subtitle: vid.subtitle,
-                    })
-                  }
-                  aria-label={`Play ${vid.label} commercial clip`}
-                  className="app-tap relative block aspect-video w-full text-left"
+                <Tilt3DCard
+                  lightMode
+                  className="web-clip-anim w-full overflow-hidden rounded-xl border border-black/10 bg-[#030507]"
                 >
-                  <video
-                    src={vid.src}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    aria-label={vid.label}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507]/75 via-transparent to-transparent"
-                  />
-                  <span className="absolute bottom-2.5 left-3 z-10 inline-flex items-center gap-1.5 rounded-md bg-[#030507]/80 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-                    <Play className="h-3 w-3 fill-current text-[#67c7f2]" aria-hidden="true" />
-                    {vid.label}
-                  </span>
-                </button>
-              </Tilt3DCard>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onPlayMedia({
+                        kind: "mp4",
+                        src: vid.src,
+                        title: vid.label,
+                        subtitle: vid.subtitle,
+                      })
+                    }
+                    aria-label={`Play ${vid.label} commercial clip`}
+                    className="app-tap relative block aspect-video w-full text-left"
+                  >
+                    <AutoPlayVideo
+                      src={vid.src}
+                      preload="auto"
+                      ariaLabel={vid.label}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507]/75 via-transparent to-transparent"
+                    />
+                    <span className="absolute bottom-2.5 left-3 z-10 inline-flex items-center gap-1.5 rounded-md bg-[#030507]/80 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                      <Play className="h-3 w-3 fill-current text-[#67c7f2]" aria-hidden="true" />
+                      {vid.label}
+                    </span>
+                  </button>
+                </Tilt3DCard>
+              </div>
             ))}
           </div>
         </div>
