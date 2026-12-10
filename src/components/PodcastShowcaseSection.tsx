@@ -1,29 +1,36 @@
 import { useEffect, useRef, useState } from "react";
 import Swiper from "swiper";
-import { EffectCoverflow, Navigation } from "swiper/modules";
+import { Autoplay, FreeMode } from "swiper/modules";
 import {
   ArrowLeft,
   ArrowRight,
   ExternalLink,
   Play,
   CheckCircle2,
+  Radio,
 } from "lucide-react";
 import {
   PODCAST_EPISODES,
   PODCAST_SHOWS,
+  type PodcastEpisode,
   type ServiceInterest,
 } from "../data/sociiumData";
 import { Tilt3DCard } from "./Tilt3DCard";
 import { YouTubeEmbedFrame } from "./YouTubeEmbedFrame";
+import { YouTubeThumbnail } from "./YouTubeThumbnail";
 import type { LightboxMedia } from "./VideoLightboxModal";
 import { observeRevealGroup } from "../utils/revealOnView";
 
 interface PodcastShowcaseSectionProps {
+  episodes?: PodcastEpisode[];
+  isLiveSynced?: boolean;
   onPlayMedia: (media: LightboxMedia) => void;
   onBookClick: (interest: ServiceInterest) => void;
 }
 
 export function PodcastShowcaseSection({
+  episodes = PODCAST_EPISODES,
+  isLiveSynced = false,
   onPlayMedia,
   onBookClick,
 }: PodcastShowcaseSectionProps) {
@@ -33,22 +40,46 @@ export function PodcastShowcaseSection({
   const [episodeFilter, setEpisodeFilter] = useState<
     "All" | "Clinical Coffee" | "Business Couch Show"
   >("All");
-  const [inlineVideoId, setInlineVideoId] = useState<string | null>(null);
+  const [showcaseInView, setShowcaseInView] = useState(false);
+  const [userClosedInline, setUserClosedInline] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
   const episodesSectionRef = useRef<HTMLElement>(null);
   const swiperContainerRef = useRef<HTMLDivElement>(null);
   const swiperInstanceRef = useRef<Swiper | null>(null);
-  const prevBtnRef = useRef<HTMLButtonElement>(null);
-  const nextBtnRef = useRef<HTMLButtonElement>(null);
+  const stepResumeTimer = useRef<number | null>(null);
 
   const activeShow =
     PODCAST_SHOWS.find((s) => s.id === activeShowId) ?? PODCAST_SHOWS[0];
 
+  const inlineVideoId =
+    showcaseInView && !userClosedInline ? activeShow.featuredVideoId : null;
+
   const filteredEpisodes =
     episodeFilter === "All"
-      ? PODCAST_EPISODES
-      : PODCAST_EPISODES.filter((ep) => ep.show === episodeFilter);
+      ? episodes
+      : episodes.filter((ep) => ep.show === episodeFilter);
+
+  const carouselEpisodes =
+    filteredEpisodes.length >= 8 || filteredEpisodes.length === 0
+      ? filteredEpisodes
+      : Array.from(
+          { length: Math.ceil(8 / filteredEpisodes.length) * filteredEpisodes.length },
+          (_, index) => filteredEpisodes[index % filteredEpisodes.length]
+        );
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowcaseInView(entry.isIntersecting);
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const c2 = observeRevealGroup(sectionRef.current, ".podcast-stat-tile", {
@@ -66,60 +97,80 @@ export function PodcastShowcaseSection({
       y: 34,
       scale: 0.96,
     });
-    const c2 = observeRevealGroup(episodesSectionRef.current, ".episode-slide-card", {
-      y: 42,
-      scale: 0.94,
-      stagger: 0.09,
-    });
     return () => {
       c1();
-      c2();
     };
-  }, [episodeFilter]);
+  }, [episodeFilter, episodes.length]);
 
   useEffect(() => {
     if (!swiperContainerRef.current) return;
     swiperInstanceRef.current?.destroy(true, true);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     swiperInstanceRef.current = new Swiper(swiperContainerRef.current, {
-      modules: [Navigation, EffectCoverflow],
-      effect: "coverflow",
+      modules: [Autoplay, FreeMode],
+      loop: carouselEpisodes.length > 1,
+      freeMode: {
+        enabled: true,
+        momentum: false,
+      },
+      speed: 7500,
       grabCursor: true,
-      centeredSlides: true,
-      slidesPerView: 1.08,
+      slidesPerView: 1.12,
       spaceBetween: 16,
-      coverflowEffect: {
-        rotate: 8,
-        stretch: 0,
-        depth: 55,
-        modifier: 1,
-        slideShadows: false,
-      },
-      navigation: {
-        prevEl: prevBtnRef.current,
-        nextEl: nextBtnRef.current,
-      },
+      autoplay: reducedMotion
+        ? false
+        : {
+            delay: 0,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true,
+          },
       breakpoints: {
         640: {
-          slidesPerView: 1.38,
+          slidesPerView: 1.55,
           spaceBetween: 20,
-          centeredSlides: true,
         },
         768: {
-          slidesPerView: 1.6,
+          slidesPerView: 1.95,
           spaceBetween: 24,
-          centeredSlides: true,
         },
         1024: {
-          slidesPerView: 2.05,
+          slidesPerView: 2.45,
           spaceBetween: 28,
-          centeredSlides: true,
+        },
+        1440: {
+          slidesPerView: 2.95,
+          spaceBetween: 32,
         },
       },
     });
     return () => {
+      if (stepResumeTimer.current !== null) {
+        window.clearTimeout(stepResumeTimer.current);
+      }
       swiperInstanceRef.current?.destroy(true, true);
     };
-  }, [episodeFilter]);
+  }, [episodeFilter, episodes, carouselEpisodes.length]);
+
+  const stepEpisodeMarquee = (direction: -1 | 1) => {
+    const sw = swiperInstanceRef.current;
+    if (!sw) return;
+    sw.autoplay?.stop();
+    if (direction > 0) {
+      sw.slideNext(420);
+    } else {
+      sw.slidePrev(420);
+    }
+    if (stepResumeTimer.current !== null) {
+      window.clearTimeout(stepResumeTimer.current);
+    }
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      stepResumeTimer.current = window.setTimeout(() => {
+        if (!sw.destroyed) {
+          sw.autoplay?.start();
+        }
+      }, 460);
+    }
+  };
 
   return (
     <>
@@ -165,7 +216,7 @@ export function PodcastShowcaseSection({
                     aria-selected={isActive}
                     onClick={() => {
                       setActiveShowId(show.id);
-                      setInlineVideoId(null);
+                      setUserClosedInline(false);
                     }}
                     className={`studio-tab-btn app-tap text-xs sm:text-sm ${isActive ? "is-active" : ""}`}
                   >
@@ -195,20 +246,22 @@ export function PodcastShowcaseSection({
             }`}
           >
             <div className="grid grid-cols-1 md:grid-cols-[1.08fr_0.92fr] lg:grid-cols-[1.15fr_0.85fr]">
-              {/* Left Media Frame: Guaranteed explicit sizing + YouTubeEmbedFrame */}
+              {/* Left Media Frame: Guaranteed explicit sizing + Auto-Starting 4K YouTubeEmbedFrame */}
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-black sm:aspect-[16/9] md:aspect-auto md:h-full md:min-h-[420px] lg:min-h-[490px]">
                 {inlineVideoId === activeShow.featuredVideoId ? (
                   <YouTubeEmbedFrame
+                    key={activeShow.featuredVideoId}
                     youtubeId={activeShow.featuredVideoId}
                     title={`${activeShow.name} featured episode`}
                     poster={activeShow.image}
-                    onClose={() => setInlineVideoId(null)}
+                    onClose={() => setUserClosedInline(true)}
                     closeLabel="Close inline episode player"
                   />
                 ) : (
                   <>
-                    <img
-                      src={activeShow.image}
+                    <YouTubeThumbnail
+                      youtubeId={activeShow.featuredVideoId}
+                      initialSrc={activeShow.image}
                       alt={activeShow.imageAlt}
                       width={1800}
                       height={1020}
@@ -220,7 +273,10 @@ export function PodcastShowcaseSection({
                     />
                     <button
                       type="button"
-                      onClick={() => setInlineVideoId(activeShow.featuredVideoId)}
+                      onClick={() => {
+                        setShowcaseInView(true);
+                        setUserClosedInline(false);
+                      }}
                       aria-label={`Play featured ${activeShow.name} episode inline`}
                       className="app-tap group/play absolute inset-0 flex flex-col items-center justify-center gap-2.5"
                     >
@@ -228,7 +284,7 @@ export function PodcastShowcaseSection({
                         <Play className="ml-1 h-7 w-7 fill-current" aria-hidden="true" />
                       </span>
                       <span className="rounded-full border border-white/25 bg-[#030507]/85 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md">
-                        Play Featured Episode
+                        Play Featured Episode (4K)
                       </span>
                     </button>
                   </>
@@ -307,9 +363,17 @@ export function PodcastShowcaseSection({
         <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="episodes-header-anim flex flex-col justify-between gap-4 sm:gap-6 md:flex-row md:items-end">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0b6fa4]">
-                Featured Episodes · 3D Interactive Stage
-              </span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0b6fa4]">
+                  Featured Episodes · 4K Continuous Showcase
+                </span>
+                {isLiveSynced && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                    <Radio className="h-3 w-3 animate-pulse" aria-hidden="true" />
+                    Auto-Synced with YouTube
+                  </span>
+                )}
+              </div>
               <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-[#030507] sm:mt-2 sm:text-3xl lg:text-4xl">
                 Recorded on our podcast sets
               </h2>
@@ -334,120 +398,121 @@ export function PodcastShowcaseSection({
               )}
             </div>
           </div>
+        </div>
 
-          {/* 3D Coverflow Swiper Slider */}
-          <div className="relative mt-6 sm:mt-8 lg:mt-10">
-            <div ref={swiperContainerRef} className="swiper !overflow-visible">
-              <div className="swiper-wrapper">
-                {filteredEpisodes.map((ep) => (
-                  <div key={ep.id} className="swiper-slide">
-                    <Tilt3DCard
-                      lightMode
-                      className="episode-slide-card overflow-hidden rounded-2xl border border-black/10 bg-[#0b0f14] shadow-xl sm:rounded-3xl"
-                    >
-                      <article className="relative aspect-[4/3] w-full sm:aspect-[16/9]">
-                        <img
-                          src={ep.thumbnail}
-                          alt={`${ep.guest} on ${ep.show}`}
-                          width={1280}
-                          height={720}
-                          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507] via-[#030507]/45 to-transparent"
-                        />
-                        <div className="absolute inset-0 z-10 flex flex-col justify-between p-4 sm:p-6 lg:p-8">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded-full border border-white/25 bg-[#030507]/75 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md sm:px-3.5 sm:text-xs">
-                                {ep.show}
-                              </span>
-                              <span className="rounded-full border border-[#67c7f2]/40 bg-[#149bdd]/20 px-3 py-1 text-[11px] font-semibold text-[#67c7f2] backdrop-blur-md sm:text-xs">
-                                {ep.metric}
-                              </span>
-                            </div>
-                            <a
-                              href={ep.youtubeUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Open ${ep.guest} episode on YouTube`}
-                              className="app-tap flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#030507]/75 text-white backdrop-blur-md transition hover:border-[#67c7f2] hover:text-[#67c7f2]"
-                            >
-                              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                            </a>
+        {/* Full-Width Continuous End-to-End Marquee Slider */}
+        <div className="relative mt-6 w-full overflow-hidden py-2 sm:mt-8 lg:mt-10">
+          <div ref={swiperContainerRef} className="swiper marquee-swiper !overflow-visible">
+            <div className="swiper-wrapper">
+              {carouselEpisodes.map((ep, idx) => (
+                <div key={`${ep.id}-${idx}`} className="swiper-slide">
+                  <Tilt3DCard
+                    lightMode
+                    className="episode-slide-card overflow-hidden rounded-2xl border border-black/10 bg-[#0b0f14] shadow-xl sm:rounded-3xl"
+                  >
+                    <article className="relative aspect-[4/3] w-full sm:aspect-[16/9]">
+                      <YouTubeThumbnail
+                        youtubeId={ep.youtubeId}
+                        initialSrc={ep.thumbnail}
+                        alt={`${ep.guest} on ${ep.show}`}
+                        width={1280}
+                        height={720}
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507] via-[#030507]/45 to-transparent"
+                      />
+                      <div className="absolute inset-0 z-10 flex flex-col justify-between p-4 sm:p-6 lg:p-8">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full border border-white/25 bg-[#030507]/75 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md sm:px-3.5 sm:text-xs">
+                              {ep.show}
+                            </span>
+                            <span className="rounded-full border border-[#67c7f2]/40 bg-[#149bdd]/20 px-3 py-1 text-[11px] font-semibold text-[#67c7f2] backdrop-blur-md sm:text-xs">
+                              {ep.metric}
+                            </span>
                           </div>
+                          <a
+                            href={ep.youtubeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open ${ep.guest} episode on YouTube`}
+                            className="app-tap flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#030507]/75 text-white backdrop-blur-md transition hover:border-[#67c7f2] hover:text-[#67c7f2]"
+                          >
+                            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                          </a>
+                        </div>
 
-                          <div>
-                            <h3 className="font-display text-lg font-semibold text-white sm:text-2xl lg:text-3xl">
-                              {ep.guest}
-                            </h3>
-                            <p className="mt-0.5 line-clamp-2 max-w-xl text-xs text-white/85 sm:mt-1 sm:text-sm lg:text-base">
-                              {ep.title}
-                            </p>
+                        <div>
+                          <h3 className="font-display text-lg font-semibold text-white sm:text-2xl lg:text-3xl">
+                            {ep.guest}
+                          </h3>
+                          <p className="mt-0.5 line-clamp-2 max-w-xl text-xs text-white/85 sm:mt-1 sm:text-sm lg:text-base">
+                            {ep.title}
+                          </p>
 
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-3 sm:mt-4 sm:gap-4 sm:pt-4">
-                              <div className="inline-flex items-center gap-2 text-xs text-white/90 sm:text-sm">
-                                <CheckCircle2
-                                  className="h-4 w-4 shrink-0 text-[#67c7f2]"
-                                  aria-hidden="true"
-                                />
-                                <span className="line-clamp-1">{ep.role}</span>
-                              </div>
-
-                              <button
-                                type="button"
-                                data-text="Watch Episode"
-                                onClick={() =>
-                                  onPlayMedia({
-                                    kind: "youtube",
-                                    youtubeId: ep.youtubeId,
-                                    title: `${ep.guest} · ${ep.show}`,
-                                    subtitle: `${ep.title} (${ep.metric})`,
-                                    orientation: "landscape",
-                                    externalUrl: ep.youtubeUrl,
-                                  })
-                                }
-                                className="btn-slide btn-slide-cyan app-tap min-h-[46px] px-4 text-xs sm:px-5 sm:text-sm"
-                              >
-                                <span className="btn-slide-label">
-                                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                                  Watch Episode
-                                </span>
-                              </button>
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-3 sm:mt-4 sm:gap-4 sm:pt-4">
+                            <div className="inline-flex items-center gap-2 text-xs text-white/90 sm:text-sm">
+                              <CheckCircle2
+                                className="h-4 w-4 shrink-0 text-[#67c7f2]"
+                                aria-hidden="true"
+                              />
+                              <span className="line-clamp-1">{ep.role}</span>
                             </div>
+
+                            <button
+                              type="button"
+                              data-text="Watch in 4K"
+                              onClick={() =>
+                                onPlayMedia({
+                                  kind: "youtube",
+                                  youtubeId: ep.youtubeId,
+                                  title: `${ep.guest} · ${ep.show}`,
+                                  subtitle: `${ep.title} (${ep.metric})`,
+                                  orientation: "landscape",
+                                  externalUrl: ep.youtubeUrl,
+                                })
+                              }
+                              className="btn-slide btn-slide-cyan app-tap min-h-[46px] px-4 text-xs sm:px-5 sm:text-sm"
+                            >
+                              <span className="btn-slide-label">
+                                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                                Watch in 4K
+                              </span>
+                            </button>
                           </div>
                         </div>
-                      </article>
-                    </Tilt3DCard>
-                  </div>
-                ))}
-              </div>
+                      </div>
+                    </article>
+                  </Tilt3DCard>
+                </div>
+              ))}
             </div>
+          </div>
 
-            {/* Carousel Controls */}
-            <div className="mt-4 flex items-center justify-between gap-3 sm:mt-6">
-              <span className="text-xs font-medium text-[#4b5563]">
-                Drag or tap arrows to explore Featured Episodes
-              </span>
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                <button
-                  ref={prevBtnRef}
-                  type="button"
-                  aria-label="Previous episode"
-                  className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-black/5 text-[#030507] transition hover:bg-[#030507] hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  ref={nextBtnRef}
-                  type="button"
-                  aria-label="Next episode"
-                  className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-black/5 text-[#030507] transition hover:bg-[#030507] hover:text-white"
-                >
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+          {/* Carousel Controls */}
+          <div className="mx-auto mt-5 flex w-full max-w-[1240px] items-center justify-between gap-3 px-4 sm:mt-6 sm:px-6 lg:px-8">
+            <span className="text-xs font-medium text-[#4b5563]">
+              Hover to pause or drag to explore Featured Episodes
+            </span>
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => stepEpisodeMarquee(-1)}
+                aria-label="Previous episode"
+                className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-black/5 text-[#030507] transition hover:bg-[#030507] hover:text-white"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => stepEpisodeMarquee(1)}
+                aria-label="Next episode"
+                className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-black/5 text-[#030507] transition hover:bg-[#030507] hover:text-white"
+              >
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
           </div>
         </div>

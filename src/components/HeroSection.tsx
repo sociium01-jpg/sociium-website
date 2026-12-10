@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MapPin, Maximize2, Pause, Play } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -29,13 +29,29 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
   const [glimpseShowId, setGlimpseShowId] = useState<
     "clinical-coffee" | "business-couch"
   >("clinical-coffee");
-  const [inlinePreviewPlaying, setInlinePreviewPlaying] = useState(false);
+  const [heroInView, setHeroInView] = useState(true);
+  const [userClosedGlimpse, setUserClosedGlimpse] = useState(false);
+
+  const inlinePreviewPlaying = heroInView && !userClosedGlimpse;
 
   const glimpseShow =
     PODCAST_SHOWS.find((s) => s.id === glimpseShowId) ?? PODCAST_SHOWS[0];
 
   const handleHeroVideoRef = useCallback((el: HTMLVideoElement | null) => {
     bgVideoRef.current = el;
+  }, []);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHeroInView(entry.isIntersecting);
+      },
+      { threshold: 0.08 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   useGSAP(
@@ -227,7 +243,7 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
                         aria-selected={active}
                         onClick={() => {
                           setGlimpseShowId(show.id);
-                          setInlinePreviewPlaying(false);
+                          setUserClosedGlimpse(false);
                         }}
                         className={`app-tap min-h-[44px] whitespace-nowrap rounded-full px-2.5 text-[11px] font-semibold transition sm:px-3 sm:text-xs ${
                           active
@@ -273,10 +289,11 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
               >
                 {inlinePreviewPlaying ? (
                   <YouTubeEmbedFrame
+                    key={glimpseShow.featuredVideoId}
                     youtubeId={glimpseShow.featuredVideoId}
                     title={`${glimpseShow.name} podcast glimpse`}
                     poster={glimpseShow.image}
-                    onClose={() => setInlinePreviewPlaying(false)}
+                    onClose={() => setUserClosedGlimpse(true)}
                     compact
                   />
                 ) : (
@@ -294,7 +311,7 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
                     />
                     <button
                       type="button"
-                      onClick={() => setInlinePreviewPlaying(true)}
+                      onClick={() => setUserClosedGlimpse(false)}
                       aria-label={`Play ${glimpseShow.name} podcast glimpse`}
                       className="app-tap group/btn absolute inset-0 flex flex-col items-center justify-center gap-2"
                     >

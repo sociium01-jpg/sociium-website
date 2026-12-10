@@ -2,6 +2,7 @@
 @import "lenis/dist/lenis.css";
 @import "swiper/css";
 @import "swiper/css/effect-coverflow";
+@import "swiper/css/free-mode";
 
 @font-face {
   font-family: "Geist";
@@ -361,6 +362,10 @@
 }
 .faq-panel-inner {
   overflow: hidden;
+}
+
+.marquee-swiper .swiper-wrapper {
+  transition-timing-function: linear !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

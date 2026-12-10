@@ -1,40 +1,56 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Swiper from "swiper";
-import { Navigation } from "swiper/modules";
+import { Autoplay, FreeMode } from "swiper/modules";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowLeft, ArrowRight, Check, Play } from "lucide-react";
-import { DOCTOR_SHORTS, type ServiceInterest } from "../data/sociiumData";
+import {
+  DOCTOR_SHORTS,
+  type DoctorShort,
+  type ServiceInterest,
+} from "../data/sociiumData";
 import { AutoPlayVideo } from "./AutoPlayVideo";
 import { Tilt3DCard } from "./Tilt3DCard";
 import { YouTubeEmbedFrame } from "./YouTubeEmbedFrame";
+import { YouTubeThumbnail } from "./YouTubeThumbnail";
 import type { LightboxMedia } from "./VideoLightboxModal";
-import { observeRevealGroup } from "../utils/revealOnView";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-type ReelFilter = "All Reels" | "Pediatrics" | "Aesthetics & Dental" | "Doctor Insights";
+type ReelFilter =
+  | "All Reels"
+  | "Clinical Coffee"
+  | "Business Couch Show"
+  | "Pediatrics"
+  | "Aesthetics & Dental";
 
 const REEL_FILTERS: ReelFilter[] = [
   "All Reels",
+  "Clinical Coffee",
+  "Business Couch Show",
   "Pediatrics",
   "Aesthetics & Dental",
-  "Doctor Insights",
 ];
 
-function getReelCategory(speaker: string): ReelFilter {
-  if (speaker.includes("VSV") || speaker.includes("Shiva")) return "Pediatrics";
-  if (speaker.includes("Clinical Coffee")) return "Doctor Insights";
-  return "Aesthetics & Dental";
+function getReelMatches(short: DoctorShort, filter: ReelFilter): boolean {
+  if (filter === "All Reels") return true;
+  if (filter === "Clinical Coffee") return short.show === "Clinical Coffee";
+  if (filter === "Business Couch Show") return short.show === "Business Couch Show";
+  if (filter === "Pediatrics") {
+    return short.speaker.includes("VSV") || short.speaker.includes("Shiva");
+  }
+  return short.show === "Clinical Coffee" && !short.speaker.includes("VSV") && !short.speaker.includes("Shiva");
 }
 
 interface DoctorReelsSectionProps {
+  shorts?: DoctorShort[];
   onPlayMedia: (media: LightboxMedia) => void;
   onBookClick: (interest: ServiceInterest) => void;
 }
 
 export function DoctorReelsSection({
+  shorts = DOCTOR_SHORTS,
   onPlayMedia,
   onBookClick,
 }: DoctorReelsSectionProps) {
@@ -46,23 +62,22 @@ export function DoctorReelsSection({
   const batchPreviewRef = useRef<HTMLDivElement>(null);
   const swiperRef = useRef<HTMLDivElement>(null);
   const swiperInstance = useRef<Swiper | null>(null);
-  const prevRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
+  const stepResumeTimer = useRef<number | null>(null);
 
-  const filteredShorts = useMemo(() => {
-    if (reelFilter === "All Reels") return DOCTOR_SHORTS;
-    return DOCTOR_SHORTS.filter(
-      (short) => getReelCategory(short.speaker) === reelFilter
-    );
-  }, [reelFilter]);
+  const filteredShorts = useMemo(
+    () => shorts.filter((short) => getReelMatches(short, reelFilter)),
+    [shorts, reelFilter]
+  );
 
-  useEffect(() => {
-    return observeRevealGroup(sectionRef.current, ".reel-card-anim", {
-      y: 42,
-      scale: 0.94,
-      stagger: 0.08,
-    });
-  }, []);
+  // Duplicate filtered lists cleanly when small so loop marquee runs end-to-end continuously
+  const carouselShorts = useMemo(() => {
+    if (filteredShorts.length === 0) return [];
+    const base = [...filteredShorts];
+    while (base.length < 8) {
+      base.push(...filteredShorts);
+    }
+    return base.map((short, idx) => ({ short, loopKey: `${short.id}-${idx}` }));
+  }, [filteredShorts]);
 
   useGSAP(
     () => {
@@ -93,24 +108,75 @@ export function DoctorReelsSection({
   useEffect(() => {
     if (!swiperRef.current) return;
     swiperInstance.current?.destroy(true, true);
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     swiperInstance.current = new Swiper(swiperRef.current, {
-      modules: [Navigation],
-      slidesPerView: 1.55,
-      spaceBetween: 12,
-      navigation: {
-        prevEl: prevRef.current,
-        nextEl: nextRef.current,
+      modules: [Autoplay, FreeMode],
+      loop: true,
+      speed: 6500,
+      freeMode: {
+        enabled: true,
+        momentum: false,
       },
+      autoplay: reducedMotion
+        ? false
+        : {
+            delay: 0,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true,
+          },
+      slidesPerView: 1.55,
+      spaceBetween: 14,
       breakpoints: {
-        480: { slidesPerView: 2.35, spaceBetween: 14 },
-        768: { slidesPerView: 3.35, spaceBetween: 18 },
-        1024: { slidesPerView: 4.2, spaceBetween: 22 },
+        480: { slidesPerView: 2.35, spaceBetween: 16 },
+        768: { slidesPerView: 3.35, spaceBetween: 20 },
+        1024: { slidesPerView: 4.35, spaceBetween: 24 },
+        1440: { slidesPerView: 5.15, spaceBetween: 24 },
       },
     });
     return () => {
+      if (stepResumeTimer.current !== null) {
+        window.clearTimeout(stepResumeTimer.current);
+      }
       swiperInstance.current?.destroy(true, true);
     };
-  }, [reelFilter]);
+  }, [carouselShorts]);
+
+  const stepReelMarquee = (direction: -1 | 1) => {
+    const sw = swiperInstance.current;
+    if (!sw) return;
+    sw.autoplay?.stop();
+    if (direction > 0) {
+      sw.slideNext(420);
+    } else {
+      sw.slidePrev(420);
+    }
+    if (stepResumeTimer.current !== null) {
+      window.clearTimeout(stepResumeTimer.current);
+    }
+    if (
+      !activeInlineShortId &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      stepResumeTimer.current = window.setTimeout(() => {
+        if (!sw.destroyed) {
+          sw.autoplay?.start();
+        }
+      }, 460);
+    }
+  };
+
+  // Pause scrolling smoothly whenever user plays a reel inline
+  useEffect(() => {
+    const sw = swiperInstance.current;
+    if (!sw?.autoplay) return;
+    if (activeInlineShortId) {
+      sw.autoplay.stop();
+    } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sw.autoplay.start();
+    }
+  }, [activeInlineShortId]);
 
   return (
     <section
@@ -123,30 +189,30 @@ export function DoctorReelsSection({
         <div className="flex flex-col justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-end lg:pt-8">
           <div className="max-w-2xl">
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#67c7f2]">
-              Reel Shoots for Doctors
+              Reel Shoots · Clinical Coffee &amp; Business Couch Show
             </span>
             <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-white sm:mt-2 sm:text-3xl lg:text-4xl">
-              Doctor Reels that patients actually watch
+              Shorts &amp; Reels that viewers actually watch
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-[#b0bac5] sm:mt-3 sm:text-sm lg:text-base">
               Real vertical YouTube Shorts filmed with specialists on{" "}
-              <strong className="text-white">Clinical Coffee</strong>. Tap any reel to
-              play immediately or expand fullscreen.
+              <strong className="text-white">Clinical Coffee</strong> and founders on{" "}
+              <strong className="text-white">Business Couch Show</strong>. Tap any reel to play in 4K.
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 self-end">
             <button
-              ref={prevRef}
               type="button"
+              onClick={() => stepReelMarquee(-1)}
               aria-label="Previous doctor reel"
               className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white hover:text-[#030507]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
-              ref={nextRef}
               type="button"
+              onClick={() => stepReelMarquee(1)}
               aria-label="Next doctor reel"
               className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white hover:text-[#030507]"
             >
@@ -155,10 +221,10 @@ export function DoctorReelsSection({
           </div>
         </div>
 
-        {/* Specialty Quick Filter App Chips */}
+        {/* Channel & Specialty Quick Filter App Chips */}
         <div
           role="tablist"
-          aria-label="Filter doctor reels by specialty"
+          aria-label="Filter reels by show or specialty"
           className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:px-0"
         >
           {REEL_FILTERS.map((filter) => {
@@ -184,104 +250,108 @@ export function DoctorReelsSection({
             );
           })}
         </div>
+      </div>
 
-        {/* 9:16 Vertical Shorts Carousel */}
-        <div className="mt-5 sm:mt-8">
-          <div ref={swiperRef} className="swiper !overflow-visible">
-            <div className="swiper-wrapper">
-              {filteredShorts.map((short) => {
-                const isPlayingInline = activeInlineShortId === short.id;
-                return (
-                  <div key={short.id} className="swiper-slide">
-                    <div className="reel-card-anim flex flex-col gap-2.5 sm:gap-3.5">
-                      <Tilt3DCard
-                        disabled={isPlayingInline}
-                        className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14] hover:border-[#67c7f2]/55"
-                      >
-                        {isPlayingInline ? (
-                          <YouTubeEmbedFrame
+      {/* Full-Viewport End-to-End 9:16 Vertical Shorts Marquee */}
+      <div className="mt-5 w-full overflow-hidden sm:mt-8">
+        <div ref={swiperRef} className="swiper marquee-swiper px-4 sm:px-6">
+          <div className="swiper-wrapper">
+            {carouselShorts.map(({ short, loopKey }) => {
+              const isPlayingInline = activeInlineShortId === loopKey;
+              return (
+                <div key={loopKey} className="swiper-slide">
+                  <div className="reel-card-anim flex flex-col gap-2.5 sm:gap-3.5">
+                    <Tilt3DCard
+                      disabled={isPlayingInline}
+                      className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f14] hover:border-[#67c7f2]/55"
+                    >
+                      {isPlayingInline ? (
+                        <YouTubeEmbedFrame
+                          youtubeId={short.youtubeId}
+                          title={short.topic}
+                          poster={short.thumbnail}
+                          onClose={() => setActiveInlineShortId(null)}
+                          closeLabel={`Close ${short.speaker} reel player`}
+                          compact
+                        />
+                      ) : (
+                        <>
+                          <YouTubeThumbnail
                             youtubeId={short.youtubeId}
-                            title={short.topic}
-                            poster={short.thumbnail}
-                            onClose={() => setActiveInlineShortId(null)}
-                            closeLabel={`Close ${short.speaker} reel player`}
-                            compact
+                            initialSrc={short.thumbnail}
+                            alt={`${short.speaker}: ${short.topic}`}
+                            width={480}
+                            height={854}
+                            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                           />
-                        ) : (
-                          <>
-                            <img
-                              src={short.thumbnail}
-                              alt={`${short.speaker}: ${short.topic}`}
-                              width={480}
-                              height={854}
-                              className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                            />
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507]/90 via-black/20 to-black/20"
-                            />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507]/90 via-black/20 to-black/20"
+                          />
+                          <button
+                            type="button"
+                            aria-label={`Play reel: ${short.topic}`}
+                            onClick={() => setActiveInlineShortId(loopKey)}
+                            className="app-tap absolute inset-0 flex flex-col items-center justify-center p-4 text-center"
+                          >
+                            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#030507] shadow-lg transition duration-300 group-hover:scale-110 group-hover:bg-[#67c7f2] sm:h-14 sm:w-14">
+                              <Play
+                                className="ml-0.5 h-5 w-5 fill-current sm:h-6 sm:w-6"
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </button>
+
+                          <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-end justify-between gap-2 sm:bottom-3 sm:left-3 sm:right-3">
+                            <p className="line-clamp-2 pb-1 text-left text-[11px] font-medium leading-snug text-white sm:text-xs">
+                              {short.topic}
+                            </p>
                             <button
                               type="button"
-                              aria-label={`Play reel: ${short.topic}`}
-                              onClick={() => setActiveInlineShortId(short.id)}
-                              className="app-tap absolute inset-0 flex flex-col items-center justify-center p-4 text-center"
+                              aria-label={`Expand ${short.speaker} reel`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onPlayMedia({
+                                  kind: "youtube",
+                                  youtubeId: short.youtubeId,
+                                  title: short.speaker,
+                                  subtitle: `${short.topic} (${short.viewsLabel})`,
+                                  orientation: "portrait",
+                                  externalUrl: short.youtubeUrl,
+                                });
+                              }}
+                              className="app-tap pointer-events-auto inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/25 bg-[#030507]/80 px-2.5 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:border-[#67c7f2] sm:px-3 sm:text-xs"
                             >
-                              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#030507] shadow-lg transition duration-300 group-hover:scale-110 group-hover:bg-[#67c7f2] sm:h-14 sm:w-14">
-                                <Play
-                                  className="ml-0.5 h-5 w-5 fill-current sm:h-6 sm:w-6"
-                                  aria-hidden="true"
-                                />
-                              </span>
+                              Expand
                             </button>
+                          </div>
+                        </>
+                      )}
+                    </Tilt3DCard>
 
-                            <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-end justify-between gap-2 sm:bottom-3 sm:left-3 sm:right-3">
-                              <p className="line-clamp-2 pb-1 text-left text-[11px] font-medium leading-snug text-white sm:text-xs">
-                                {short.topic}
-                              </p>
-                              <button
-                                type="button"
-                                aria-label={`Expand ${short.speaker} reel`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onPlayMedia({
-                                    kind: "youtube",
-                                    youtubeId: short.youtubeId,
-                                    title: short.speaker,
-                                    subtitle: `${short.topic} (${short.viewsLabel})`,
-                                    orientation: "portrait",
-                                    externalUrl: short.youtubeUrl,
-                                  });
-                                }}
-                                className="app-tap pointer-events-auto inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/25 bg-[#030507]/80 px-2.5 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:border-[#67c7f2] sm:px-3 sm:text-xs"
-                              >
-                                Expand
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </Tilt3DCard>
-
-                      {/* Creator Attribution Row below reel */}
-                      <div className="flex items-center gap-2.5 px-0.5 sm:gap-3 sm:px-1">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#149bdd]/40 bg-[#149bdd]/15 font-display text-[11px] font-bold text-[#67c7f2] sm:h-8 sm:w-8 sm:text-xs">
-                          CC
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate font-display text-xs font-semibold text-white sm:text-sm">
-                            {short.speaker}
-                          </p>
-                          <p className="truncate text-[11px] text-[#b0bac5] sm:text-xs">
-                            {short.viewsLabel}
-                          </p>
-                        </div>
+                    {/* Creator Attribution Row below reel */}
+                    <div className="flex items-center gap-2.5 px-0.5 sm:gap-3 sm:px-1">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#149bdd]/40 bg-[#149bdd]/15 font-display text-[11px] font-bold text-[#67c7f2] sm:h-8 sm:w-8 sm:text-xs">
+                        {short.show === "Business Couch Show" ? "BC" : "CC"}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-xs font-semibold text-white sm:text-sm">
+                          {short.speaker}
+                        </p>
+                        <p className="truncate text-[11px] text-[#b0bac5] sm:text-xs">
+                          {short.viewsLabel}
+                        </p>
                       </div>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
 
         {/* Pro video editing & Doctor Reel Shoot split section with Parallax */}
         <div className="mt-12 grid grid-cols-1 items-center gap-8 border-t border-white/15 pt-10 md:grid-cols-2 md:gap-10 lg:mt-24 lg:gap-14 lg:pt-16">

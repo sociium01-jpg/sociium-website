@@ -20,6 +20,7 @@ import {
 import { ArticleModal } from "./components/ArticleModal";
 import type { JournalArticle } from "./data/journalData";
 import type { ServiceInterest } from "./data/sociiumData";
+import { useLatestYouTubeContent } from "./hooks/useLatestYouTubeContent";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,6 +32,7 @@ export function App() {
   const [selectedInterest, setSelectedInterest] = useState<ServiceInterest>(
     "Clinical Coffee Podcast (Guest / Hospital)"
   );
+  const { episodes, shorts, isLiveSynced } = useLatestYouTubeContent();
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -84,12 +86,15 @@ export function App() {
 
         {/* 3. Flagship Highlight: Clinical Coffee & Business Couch Show Podcasts + Embedded Episodes */}
         <PodcastShowcaseSection
+          episodes={episodes}
+          isLiveSynced={isLiveSynced}
           onPlayMedia={setActiveMedia}
           onBookClick={handleBookClick}
         />
 
-        {/* 4. Reel Shoots for Doctors (9:16 Clinical Coffee Shorts + Studio Reel Editing) */}
+        {/* 4. Reel Shoots for Doctors (9:16 Clinical Coffee & Business Couch Shorts + Studio Reel Editing) */}
         <DoctorReelsSection
+          shorts={shorts}
           onPlayMedia={setActiveMedia}
           onBookClick={handleBookClick}
         />
