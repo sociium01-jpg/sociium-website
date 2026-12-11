@@ -13,6 +13,7 @@ import {
 import { AutoPlayVideo } from "./AutoPlayVideo";
 import { Tilt3DCard } from "./Tilt3DCard";
 import { YouTubeEmbedFrame } from "./YouTubeEmbedFrame";
+import { PodcastPlatformBadges } from "./PodcastPlatformBadges";
 import type { LightboxMedia } from "./VideoLightboxModal";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -345,8 +346,8 @@ export function HeroSection({
                 )}
               </div>
 
-              {/* Frosted Live Metrics Bar inside Hero Card */}
-              <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#030507]/55 px-3.5 py-2.5 text-xs">
+              {/* Frosted Live Metrics & Listening Platforms Bar inside Hero Card */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-white/10 bg-[#030507]/55 px-3.5 py-2 text-xs">
                 <div>
                   <span className="font-display font-semibold text-white">
                     {glimpseShow.stats[0].value}
@@ -358,9 +359,17 @@ export function HeroSection({
                   </span>{" "}
                   <span className="text-[#b0bac5]">{glimpseShow.stats[1].label}</span>
                 </div>
-                <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-[#67c7f2] sm:inline">
-                  4K Set
-                </span>
+                {glimpseShow.platforms && glimpseShow.platforms.length > 0 ? (
+                  <PodcastPlatformBadges
+                    platforms={glimpseShow.platforms}
+                    showName={glimpseShow.name}
+                    variant="icons"
+                  />
+                ) : (
+                  <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-[#67c7f2] sm:inline">
+                    4K Set
+                  </span>
+                )}
               </div>
             </Tilt3DCard>
           </div>

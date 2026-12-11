@@ -18,6 +18,7 @@ import {
 import { Tilt3DCard } from "./Tilt3DCard";
 import { YouTubeEmbedFrame } from "./YouTubeEmbedFrame";
 import { YouTubeThumbnail } from "./YouTubeThumbnail";
+import { PodcastPlatformBadges } from "./PodcastPlatformBadges";
 import type { LightboxMedia } from "./VideoLightboxModal";
 import { observeRevealGroup } from "../utils/revealOnView";
 
@@ -339,9 +340,22 @@ export function PodcastShowcaseSection({
                       </div>
                     ))}
                   </div>
+
+                  {activeShow.platforms && activeShow.platforms.length > 0 && (
+                    <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-3.5 sm:mt-5 sm:pt-4">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9fb0c2]">
+                        Listen on
+                      </span>
+                      <PodcastPlatformBadges
+                        platforms={activeShow.platforms}
+                        showName={activeShow.name}
+                        variant="pills"
+                      />
+                    </div>
+                  )}
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3 lg:mt-8">
+                <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-6 sm:gap-3 lg:mt-7">
                   <button
                     type="button"
                     data-text="Become a Guest"

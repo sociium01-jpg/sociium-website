@@ -1,19 +1,30 @@
 import type { ServiceInterest } from "../data/sociiumData";
+import { PlatformLogo } from "./PodcastPlatformBadges";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-function YouTubeIcon() {
-  return (
-    <svg
-      className="h-4 w-4 shrink-0"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
-    </svg>
-  );
-}
+const CLINICAL_COFFEE_FOOTER_LINKS = [
+  {
+    id: "spotify" as const,
+    label: "Spotify",
+    url: "https://open.spotify.com/show/7Dx12PEEe3t48HUndFcZyB",
+  },
+  {
+    id: "apple" as const,
+    label: "Apple Podcasts",
+    url: "https://podcasts.apple.com/in/podcast/clinical-coffee/id1892364540",
+  },
+  {
+    id: "amazon" as const,
+    label: "Amazon Music",
+    url: "https://music.amazon.com/podcasts/229b4438-4e85-471f-94ca-1485c9e51f81",
+  },
+  {
+    id: "youtube" as const,
+    label: "YouTube",
+    url: "https://www.youtube.com/@ClinicalCoffee",
+  },
+];
 
 interface FooterProps {
   onBookClick: (interest: ServiceInterest) => void;
@@ -87,17 +98,25 @@ export function Footer({ onBookClick }: FooterProps) {
             </a>
           </div>
 
-          <div className="flex items-center justify-center gap-3 sm:gap-4">
-            <a
-              href="https://www.youtube.com/@ClinicalCoffee"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Clinical Coffee YouTube channel"
-              className="app-tap inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 px-3.5 text-xs font-medium text-white transition hover:border-[#67c7f2] hover:text-[#67c7f2]"
-            >
-              <YouTubeIcon />
-              Clinical Coffee
-            </a>
+          <div className="flex flex-col items-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9fb0c2]">
+                Clinical Coffee:
+              </span>
+              {CLINICAL_COFFEE_FOOTER_LINKS.map((platform) => (
+                <a
+                  key={platform.id}
+                  href={platform.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Listen to Clinical Coffee on ${platform.label}`}
+                  title={`Clinical Coffee on ${platform.label}`}
+                  className="app-tap flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] transition hover:-translate-y-0.5 hover:border-[#67c7f2]"
+                >
+                  <PlatformLogo id={platform.id} className="h-5 w-5" />
+                </a>
+              ))}
+            </div>
             <a
               href="https://www.youtube.com/@TheBusinessCouchShow"
               target="_blank"
@@ -105,8 +124,8 @@ export function Footer({ onBookClick }: FooterProps) {
               aria-label="Business Couch Show YouTube channel"
               className="app-tap inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 px-3.5 text-xs font-medium text-white transition hover:border-[#67c7f2] hover:text-[#67c7f2]"
             >
-              <YouTubeIcon />
-              Business Couch
+              <PlatformLogo id="youtube" className="h-4 w-4" />
+              Business Couch Show
             </a>
           </div>
 

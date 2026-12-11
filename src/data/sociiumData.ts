@@ -6,6 +6,14 @@ export type ServiceInterest =
   | "Website for D2C Brand"
   | "Website for B2B Organisation";
 
+export type PodcastPlatformId = "spotify" | "apple" | "amazon" | "youtube";
+
+export interface PodcastPlatformLink {
+  id: PodcastPlatformId;
+  label: string;
+  url: string;
+}
+
 export interface PodcastShow {
   id: "clinical-coffee" | "business-couch";
   name: string;
@@ -16,6 +24,7 @@ export interface PodcastShow {
   imageAlt: string;
   channelUrl: string;
   featuredVideoId: string;
+  platforms?: PodcastPlatformLink[];
   stats: { label: string; value: string }[];
   audienceFocus: string;
   serviceValue: ServiceInterest;
@@ -86,6 +95,28 @@ export const PODCAST_SHOWS: PodcastShow[] = [
     imageAlt: "Clinical Coffee healthcare podcast studio session with a doctor",
     channelUrl: "https://www.youtube.com/@ClinicalCoffee",
     featuredVideoId: "d0C-V18Nm4Y",
+    platforms: [
+      {
+        id: "spotify",
+        label: "Spotify",
+        url: "https://open.spotify.com/show/7Dx12PEEe3t48HUndFcZyB",
+      },
+      {
+        id: "apple",
+        label: "Apple Podcasts",
+        url: "https://podcasts.apple.com/in/podcast/clinical-coffee/id1892364540",
+      },
+      {
+        id: "amazon",
+        label: "Amazon Music",
+        url: "https://music.amazon.com/podcasts/229b4438-4e85-471f-94ca-1485c9e51f81",
+      },
+      {
+        id: "youtube",
+        label: "YouTube",
+        url: "https://www.youtube.com/@ClinicalCoffee",
+      },
+    ],
     stats: [
       { label: "Subscribers", value: "30.6K+" },
       { label: "Total Views", value: "19.3 Lakh+" },
@@ -106,6 +137,13 @@ export const PODCAST_SHOWS: PodcastShow[] = [
     imageAlt: "The Business Couch Show studio conversation with founder guest",
     channelUrl: "https://www.youtube.com/@TheBusinessCouchShow",
     featuredVideoId: "PoU7nPcw7U4",
+    platforms: [
+      {
+        id: "youtube",
+        label: "YouTube",
+        url: "https://www.youtube.com/@TheBusinessCouchShow",
+      },
+    ],
     stats: [
       { label: "Subscribers", value: "16.3K+" },
       { label: "Total Views", value: "6.4 Lakh+" },
