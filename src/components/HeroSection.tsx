@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MapPin, Maximize2, Pause, Play } from "lucide-react";
+import { MapPin, Maximize2, Pause, Play, Sparkles } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -32,6 +32,8 @@ export function HeroSection({
   const heroRef = useRef<HTMLElement>(null);
   const bgVideoRef = useRef<HTMLVideoElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
+  const dioramaLayerRef = useRef<HTMLDivElement>(null);
+  const hudLayerRef = useRef<HTMLButtonElement>(null);
 
   const [bgPlaying, setBgPlaying] = useState(true);
   const [glimpseShowId, setGlimpseShowId] = useState<
@@ -41,6 +43,7 @@ export function HeroSection({
   const [userClosedGlimpse, setUserClosedGlimpse] = useState(false);
 
   const inlinePreviewPlaying = heroInView && !userClosedGlimpse;
+  const isBusinessMood = glimpseShowId === "business-couch";
 
   const glimpseShow =
     PODCAST_SHOWS.find((s) => s.id === glimpseShowId) ?? PODCAST_SHOWS[0];
@@ -77,30 +80,91 @@ export function HeroSection({
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       gsap.from(".hero-stagger", {
-        y: 28,
+        y: 26,
         opacity: 0,
         duration: 0.85,
-        stagger: 0.09,
+        stagger: 0.085,
         ease: "power3.out",
         clearProps: "transform",
       });
 
       if (bgLayerRef.current && heroRef.current) {
         gsap.to(bgLayerRef.current, {
-          yPercent: 18,
-          scale: 1.08,
+          yPercent: 14,
           ease: "none",
           scrollTrigger: {
             trigger: heroRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.6,
+            scrub: 0.65,
+          },
+        });
+      }
+
+      if (dioramaLayerRef.current && heroRef.current) {
+        gsap.to(dioramaLayerRef.current, {
+          yPercent: 9,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.55,
           },
         });
       }
     },
     { scope: heroRef }
   );
+
+  // 60fps compositor-only multi-plane depth parallax driven by cursor movement
+  useEffect(() => {
+    const root = heroRef.current;
+    if (!root) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+
+    const dioX = dioramaLayerRef.current
+      ? gsap.quickTo(dioramaLayerRef.current, "x", { duration: 0.65, ease: "power3.out" })
+      : null;
+    const dioY = dioramaLayerRef.current
+      ? gsap.quickTo(dioramaLayerRef.current, "y", { duration: 0.65, ease: "power3.out" })
+      : null;
+    const hudX = hudLayerRef.current
+      ? gsap.quickTo(hudLayerRef.current, "x", { duration: 0.55, ease: "power3.out" })
+      : null;
+    const hudY = hudLayerRef.current
+      ? gsap.quickTo(hudLayerRef.current, "y", { duration: 0.55, ease: "power3.out" })
+      : null;
+
+    const handleMove = (e: PointerEvent) => {
+      const rect = root.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+      const ny = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+      dioX?.(nx * -22);
+      dioY?.(ny * -14);
+      hudX?.(nx * 14);
+      hudY?.(ny * 9);
+    };
+
+    const handleLeave = () => {
+      dioX?.(0);
+      dioY?.(0);
+      hudX?.(0);
+      hudY?.(0);
+    };
+
+    root.addEventListener("pointermove", handleMove);
+    root.addEventListener("pointerleave", handleLeave);
+    return () => {
+      root.removeEventListener("pointermove", handleMove);
+      root.removeEventListener("pointerleave", handleLeave);
+    };
+  }, []);
 
   const toggleHeroVideo = () => {
     const vid = bgVideoRef.current;
@@ -118,9 +182,9 @@ export function HeroSection({
     <section
       id="top"
       ref={heroRef}
-      className="relative overflow-hidden bg-[#030507] pt-6 pb-4 sm:pt-8 md:py-10 lg:flex lg:min-h-[calc(100svh-88px)] lg:flex-col lg:justify-between lg:pt-14 lg:pb-7"
+      className="relative w-full overflow-hidden bg-[#030507] pt-5 pb-4 sm:pt-7 lg:flex lg:min-h-[calc(100svh-84px)] lg:flex-col lg:justify-between lg:pt-8 lg:pb-6"
     >
-      {/* Full-Bleed Edge-to-Edge Studio Film Backdrop with Scroll Parallax */}
+      {/* Layer 1: Deep Studio Motion Film & Dynamic Show-Mood Volumetric Halo */}
       <div
         ref={bgLayerRef}
         aria-hidden="true"
@@ -130,37 +194,142 @@ export function HeroSection({
           onVideoElement={handleHeroVideoRef}
           manualPaused={!bgPlaying}
           src="/sociium-hero-film.mp4"
-          poster="/clinical-coffee-studio.jpg"
+          poster="/hero-clinical-coffee-diorama.jpg"
           preload="auto"
-          className="h-full w-full scale-105 object-cover object-center opacity-50 sm:opacity-55 lg:opacity-65"
+          className="h-full w-full scale-105 object-cover object-center opacity-20 mix-blend-screen"
         />
-        {/* Multi-layer contrast scrims keeping crisp WCAG AAA readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#030507] via-[#030507]/85 to-[#030507]/45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#030507] via-transparent to-[#030507]/80" />
-        <div className="cyan-glow-radial absolute -right-20 top-10 h-[380px] w-[380px] rounded-full opacity-75 lg:h-[520px] lg:w-[520px]" />
       </div>
 
-      {/* Foreground Content + Liquid-Glass Interactive Podcast Glimpse Portal */}
-      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-7 md:gap-9 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
-          {/* Left Headline & Controls */}
-          <div>
-            <div className="hero-stagger inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0b0f14]/75 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#67c7f2] backdrop-blur-md sm:text-xs">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#67c7f2]" aria-hidden="true" />
-              Hyderabad Studio · Podcasts &amp; Digital Systems
-            </div>
+      {/* Layer 2: Bespoke Full-Width Nano Banana 3D Studio Diorama with Mood Crossfade */}
+      <div
+        ref={dioramaLayerRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 scale-[1.06] overflow-hidden will-change-transform"
+      >
+        <img
+          src="/hero-clinical-coffee-diorama.jpg"
+          alt=""
+          width={1920}
+          height={1080}
+          className={`absolute inset-0 h-full w-full object-cover object-[76%_28%] transition-opacity duration-700 ease-out sm:object-[72%_center] lg:object-right ${
+            isBusinessMood ? "opacity-0" : "opacity-100"
+          }`}
+        />
+        <img
+          src="/hero-business-couch-diorama.jpg"
+          alt=""
+          width={1920}
+          height={1080}
+          className={`absolute inset-0 h-full w-full object-cover object-[76%_28%] transition-opacity duration-700 ease-out sm:object-[72%_center] lg:object-right ${
+            isBusinessMood ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      </div>
 
-            <h1 className="hero-stagger mt-3.5 font-display text-[2rem] font-semibold leading-[1.05] tracking-tight text-white sm:text-4xl md:text-[2.75rem] lg:mt-4 lg:text-[3.85rem] lg:leading-[1.02]">
+      {/* Layer 2b: Precision Scrims Preserving Pure Obsidian Contrast on Left + Luminous Sculpture on Right */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#030507] via-[#030507]/85 via-40% to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030507] via-transparent via-35% to-[#030507]/65"
+      />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute -right-24 top-12 h-[420px] w-[420px] rounded-full blur-3xl transition-colors duration-700 lg:h-[580px] lg:w-[580px] ${
+          isBusinessMood ? "bg-amber-500/15" : "bg-[#67c7f2]/15"
+        }`}
+      />
+
+      {/* Full-Width Architectural Viewport Frame Lines + Corner Crosshairs */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-4 left-3 right-3 hidden border-x border-white/[0.08] lg:block xl:left-6 xl:right-6"
+      >
+        <span className="absolute -left-[4px] top-0 font-mono text-[10px] leading-none text-[#67c7f2]/60">
+          +
+        </span>
+        <span className="absolute -right-[4px] top-0 font-mono text-[10px] leading-none text-[#67c7f2]/60">
+          +
+        </span>
+        <span className="absolute bottom-0 -left-[4px] font-mono text-[10px] leading-none text-[#67c7f2]/60">
+          +
+        </span>
+        <span className="absolute -right-[4px] bottom-0 font-mono text-[10px] leading-none text-[#67c7f2]/60">
+          +
+        </span>
+      </div>
+
+      {/* Edge-to-Edge Interactive Stage Content */}
+      <div className="relative z-20 flex w-full flex-1 flex-col justify-between px-4 sm:px-8 lg:px-12 xl:px-16">
+        {/* Top Row: Studio Status Pill + Interactive Counter-Parallax Mood Switcher */}
+        <div className="hero-stagger flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0b0f14]/75 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-xl sm:text-xs">
+            <span
+              className={`h-2 w-2 animate-pulse rounded-full transition-colors duration-500 ${
+                isBusinessMood ? "bg-amber-400" : "bg-[#67c7f2]"
+              }`}
+              aria-hidden="true"
+            />
+            <span>Hyderabad Studio · Broadcast &amp; AI Systems</span>
+          </div>
+
+          <button
+            ref={hudLayerRef}
+            type="button"
+            onClick={() => {
+              setGlimpseShowId(isBusinessMood ? "clinical-coffee" : "business-couch");
+              setUserClosedGlimpse(false);
+            }}
+            aria-label="Toggle hero studio mood between Clinical Coffee and Business Couch Show"
+            className="app-tap hidden min-h-[44px] items-center gap-3 rounded-full border border-white/15 bg-[#030507]/70 px-4 py-1.5 backdrop-blur-xl transition hover:border-white/35 will-change-transform lg:inline-flex"
+          >
+            <div className="flex h-3.5 items-end gap-0.5" aria-hidden="true">
+              {[0.05, 0.25, 0.15, 0.45, 0.2].map((delay, i) => (
+                <span
+                  key={i}
+                  style={{ animationDelay: `${delay}s` }}
+                  className={`eq-bar h-3.5 w-0.5 rounded-full ${
+                    isBusinessMood ? "bg-amber-400" : "bg-[#67c7f2]"
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-white/90">
+              {isBusinessMood
+                ? "Stage 02 · Business Couch Optics"
+                : "Stage 01 · Clinical Coffee Acoustic"}
+            </span>
+            <Sparkles
+              className={`h-3.5 w-3.5 transition-colors duration-500 ${
+                isBusinessMood ? "text-amber-400" : "text-[#67c7f2]"
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+
+        {/* Center / Bottom Asymmetric Stage: Editorial Anchor Left + Sleek Floating Mini-Cinema Right */}
+        <div className="mt-6 flex flex-col justify-between gap-7 sm:mt-8 lg:mt-auto lg:flex-row lg:items-end lg:gap-10 lg:pt-12">
+          {/* Left Hero Typography Anchor (Never boxed; pure dark negative space against diorama) */}
+          <div className="max-w-2xl xl:max-w-3xl">
+            <h1 className="hero-stagger font-display text-[2.15rem] font-semibold leading-[1.01] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.95rem] xl:text-[4.65rem]">
               Podcasts, Doctor Media &amp; Digital Systems Built to Lead.
             </h1>
 
-            <p className="hero-stagger mt-3 max-w-xl text-sm leading-relaxed text-[#d4dce5] sm:mt-4 sm:text-base lg:mt-5 lg:text-lg">
-              Home of <strong className="font-semibold text-white">Clinical Coffee</strong> (30.6K+ subs) and{" "}
-              <strong className="font-semibold text-white">The Business Couch Show</strong> (16.3K+ subs). Studio podcasts, doctor reels, branding, and D2C/B2B websites.
+            <p className="hero-stagger mt-3.5 max-w-xl text-sm leading-relaxed text-[#d4dce5] sm:mt-4 sm:text-base lg:mt-5 lg:text-lg">
+              Home of{" "}
+              <strong className="font-semibold text-white">Clinical Coffee</strong>{" "}
+              (30.6K+ subs) and{" "}
+              <strong className="font-semibold text-white">
+                The Business Couch Show
+              </strong>{" "}
+              (16.3K+ subs). Studio podcasts, doctor reels, branding, and D2C/B2B websites.
             </p>
 
             {/* Quick Interactive App Hub Chips on Mobile & Tablet */}
-            <div className="hero-stagger -mx-4 mt-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:-mx-6 sm:px-6 lg:hidden">
+            <div className="hero-stagger -mx-4 mt-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:-mx-8 sm:px-8 lg:hidden">
               {[
                 { label: "Clinical Coffee", href: "#podcasts" },
                 { label: "Business Couch", href: "#podcasts" },
@@ -199,20 +368,18 @@ export function HeroSection({
             </div>
 
             {/* Locations + Ambient Backdrop Control */}
-            <div className="hero-stagger mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-white/90 sm:mt-6 sm:text-sm lg:mt-7">
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="inline-flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md sm:h-8 sm:w-8">
-                    <MapPin className="h-3.5 w-3.5 text-[#67c7f2] sm:h-4 sm:w-4" aria-hidden="true" />
-                  </span>
-                  <span>Hyderabad Studio</span>
-                </div>
-                <div className="inline-flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md sm:h-8 sm:w-8">
-                    <MapPin className="h-3.5 w-3.5 text-[#67c7f2] sm:h-4 sm:w-4" aria-hidden="true" />
-                  </span>
-                  <span>Serving Across India</span>
-                </div>
+            <div className="hero-stagger mt-4 flex flex-wrap items-center gap-3 text-xs text-white/90 sm:mt-6 sm:gap-5 sm:text-sm lg:mt-7">
+              <div className="inline-flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md sm:h-8 sm:w-8">
+                  <MapPin className="h-3.5 w-3.5 text-[#67c7f2] sm:h-4 sm:w-4" aria-hidden="true" />
+                </span>
+                <span>Hyderabad Studio</span>
+              </div>
+              <div className="inline-flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md sm:h-8 sm:w-8">
+                  <MapPin className="h-3.5 w-3.5 text-[#67c7f2] sm:h-4 sm:w-4" aria-hidden="true" />
+                </span>
+                <span>Serving Across India</span>
               </div>
 
               <button
@@ -236,20 +403,22 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* Right Column: Interactive Liquid-Glass Podcast Glimpse Portal */}
-          <div className="hero-stagger w-full md:max-w-[600px] lg:max-w-none">
+          {/* Right Bottom Corner: Compact Smoked-Glass On-Air 4K Portal */}
+          <div className="hero-stagger w-full md:max-w-[540px] lg:w-[415px] xl:w-[450px]">
             <Tilt3DCard
               disabled={inlinePreviewPlaying}
-              className={`overflow-hidden rounded-2xl border border-white/20 p-3 sm:rounded-3xl sm:p-4 ${
-                inlinePreviewPlaying ? "bg-[#0b0f14]" : "liquid-glass"
+              className={`overflow-hidden rounded-2xl border p-2.5 backdrop-blur-2xl transition-colors duration-500 sm:rounded-3xl sm:p-3.5 ${
+                isBusinessMood
+                  ? "border-amber-400/25 bg-[#07090d]/85"
+                  : "border-[#67c7f2]/25 bg-[#07090d]/85"
               }`}
             >
-              {/* Top Glimpse Switcher */}
-              <div className="flex items-center justify-between gap-2 pb-3">
+              {/* Dual-Show Mood Morph Switcher */}
+              <div className="flex items-center justify-between gap-2 pb-2.5">
                 <div
                   role="tablist"
                   aria-label="Preview flagship podcast inside hero"
-                  className="grid flex-1 grid-cols-2 gap-1 rounded-full border border-white/15 bg-[#030507]/70 p-1"
+                  className="grid flex-1 grid-cols-2 gap-1 rounded-full border border-white/15 bg-[#030507]/85 p-1"
                 >
                   {PODCAST_SHOWS.map((show) => {
                     const active = show.id === glimpseShowId;
@@ -292,17 +461,17 @@ export function HeroSection({
                     })
                   }
                   aria-label={`Open ${glimpseShow.name} fullscreen player`}
-                  className="app-tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-[#030507]/70 text-white transition hover:border-[#67c7f2] hover:text-[#67c7f2]"
+                  className="app-tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-[#030507]/80 text-white transition hover:border-[#67c7f2] hover:text-[#67c7f2]"
                 >
                   <Maximize2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              {/* Podcast Studio Preview Frame / Instant Latest Player */}
+              {/* Compact Latest 4K Episode Embed Viewport */}
               <div
                 className={`relative w-full overflow-hidden rounded-xl border border-white/15 bg-black ${
                   inlinePreviewPlaying
-                    ? "aspect-[4/3] min-h-[260px] sm:aspect-[16/10] sm:min-h-[280px]"
+                    ? "aspect-[16/10] min-h-[215px]"
                     : "aspect-[16/10]"
                 }`}
               >
@@ -346,15 +515,19 @@ export function HeroSection({
                 )}
               </div>
 
-              {/* Frosted Live Metrics & Listening Platforms Bar inside Hero Card */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-white/10 bg-[#030507]/55 px-3.5 py-2 text-xs">
+              {/* Frosted Live Metrics & Listening Platforms Bar */}
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#030507]/65 px-3 py-1.5 text-xs">
                 <div>
                   <span className="font-display font-semibold text-white">
                     {glimpseShow.stats[0].value}
                   </span>{" "}
                   <span className="text-[#b0bac5]">{glimpseShow.stats[0].label}</span>
-                  <span className="mx-2 text-white/30">·</span>
-                  <span className="font-display font-semibold text-[#67c7f2]">
+                  <span className="mx-1.5 text-white/30">·</span>
+                  <span
+                    className={`font-display font-semibold transition-colors duration-500 ${
+                      isBusinessMood ? "text-amber-400" : "text-[#67c7f2]"
+                    }`}
+                  >
                     {glimpseShow.stats[1].value}
                   </span>{" "}
                   <span className="text-[#b0bac5]">{glimpseShow.stats[1].label}</span>
@@ -376,8 +549,8 @@ export function HeroSection({
         </div>
       </div>
 
-      {/* Bottom Seamless Marquee Strip */}
-      <div className="marquee-wrapper relative z-10 mt-6 border-t border-white/15 bg-[#030507]/60 pt-4 backdrop-blur-sm lg:mt-10 lg:pt-5">
+      {/* Bottom Seamless Full-Width Marquee Strip */}
+      <div className="marquee-wrapper relative z-20 mt-6 w-full border-t border-white/15 bg-[#030507]/70 pt-3.5 backdrop-blur-md lg:mt-8 lg:pt-4">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#030507] to-transparent lg:w-20"
@@ -386,13 +559,10 @@ export function HeroSection({
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[#030507] to-transparent lg:w-20"
         />
-        <div className="marquee-track flex items-center gap-8 lg:gap-10">
+        <div className="marquee-track flex w-max items-center gap-8 pb-2 text-xs font-medium uppercase tracking-[0.18em] text-[#9fb0c2] lg:text-sm">
           {[...HERO_MARQUEE_ITEMS, ...HERO_MARQUEE_ITEMS].map((item, idx) => (
-            <span
-              key={idx}
-              className="inline-flex items-center gap-8 whitespace-nowrap font-display text-xs font-medium uppercase tracking-[0.12em] text-white/75 sm:text-sm lg:gap-10"
-            >
-              <span>{item}</span>
+            <span key={`${item}-${idx}`} className="flex items-center gap-8 whitespace-nowrap">
+              <span className="transition-colors hover:text-white">{item}</span>
               <span className="h-1.5 w-1.5 rounded-full bg-[#149bdd]" aria-hidden="true" />
             </span>
           ))}

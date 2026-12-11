@@ -368,9 +368,25 @@
   transition-timing-function: linear !important;
 }
 
+@keyframes eqPulse {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom center;
+  animation: eqPulse 1.15s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
-  .marquee-track-slow {
+  .marquee-track-slow,
+  .eq-bar {
     animation: none !important;
   }
   .btn-slide::before,
