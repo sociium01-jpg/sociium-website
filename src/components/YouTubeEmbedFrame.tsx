@@ -5,6 +5,7 @@ interface YouTubeEmbedFrameProps {
   youtubeId: string;
   title: string;
   poster?: string;
+  fallbackPoster?: string;
   onClose?: () => void;
   closeLabel?: string;
   compact?: boolean;
@@ -19,6 +20,7 @@ export function YouTubeEmbedFrame({
   youtubeId,
   title,
   poster,
+  fallbackPoster,
   onClose,
   closeLabel = "Close video player",
   compact = false,
@@ -129,12 +131,20 @@ export function YouTubeEmbedFrame({
       <div className="relative min-h-0 w-full flex-1 bg-black">
         {!playerPainted && (
           <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center gap-2 overflow-hidden bg-[#070a0e]">
+            {fallbackPoster && (
+              <img
+                src={fallbackPoster}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 h-full w-full object-cover opacity-75"
+              />
+            )}
             {poster && (
               <img
                 src={poster}
                 alt=""
                 aria-hidden="true"
-                className="absolute inset-0 h-full w-full object-cover opacity-80"
+                className="absolute inset-0 h-full w-full object-cover opacity-85"
               />
             )}
             <div

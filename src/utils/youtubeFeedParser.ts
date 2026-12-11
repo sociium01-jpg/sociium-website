@@ -14,6 +14,11 @@ const EPISODE_OVERRIDES: Record<
   string,
   Partial<Pick<PodcastEpisode, "guest" | "role" | "title">>
 > = {
+  PoU7nPcw7U4: {
+    guest: "Edwisely Founders",
+    role: "Higher Education & EdTech",
+    title: "Why Two Founders Are Rethinking the Future of Higher Education",
+  },
   FdPVTU5G4Ls: {
     guest: "Dr. Rakesh Gandla",
     role: "Founder · Kalories Chocolate",

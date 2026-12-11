@@ -5,7 +5,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
   HERO_MARQUEE_ITEMS,
+  PODCAST_EPISODES,
   PODCAST_SHOWS,
+  type PodcastEpisode,
   type ServiceInterest,
 } from "../data/sociiumData";
 import { AutoPlayVideo } from "./AutoPlayVideo";
@@ -16,11 +18,16 @@ import type { LightboxMedia } from "./VideoLightboxModal";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface HeroSectionProps {
+  episodes?: PodcastEpisode[];
   onBookClick: (interest: ServiceInterest) => void;
   onPlayMedia: (media: LightboxMedia) => void;
 }
 
-export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
+export function HeroSection({
+  episodes = PODCAST_EPISODES,
+  onBookClick,
+  onPlayMedia,
+}: HeroSectionProps) {
   const heroRef = useRef<HTMLElement>(null);
   const bgVideoRef = useRef<HTMLVideoElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
@@ -36,6 +43,16 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
 
   const glimpseShow =
     PODCAST_SHOWS.find((s) => s.id === glimpseShowId) ?? PODCAST_SHOWS[0];
+
+  const latestGlimpseEpisode = episodes.find(
+    (ep) => ep.show === glimpseShow.name
+  );
+  const glimpseVideoId =
+    latestGlimpseEpisode?.youtubeId ?? glimpseShow.featuredVideoId;
+  const glimpsePoster = latestGlimpseEpisode?.thumbnail ?? glimpseShow.image;
+  const glimpseTitle = latestGlimpseEpisode
+    ? `Latest · ${latestGlimpseEpisode.guest}`
+    : `${glimpseShow.name} latest episode`;
 
   const handleHeroVideoRef = useCallback((el: HTMLVideoElement | null) => {
     bgVideoRef.current = el;
@@ -265,11 +282,12 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
                   onClick={() =>
                     onPlayMedia({
                       kind: "youtube",
-                      youtubeId: glimpseShow.featuredVideoId,
-                      title: glimpseShow.name,
-                      subtitle: glimpseShow.tagline,
+                      youtubeId: glimpseVideoId,
+                      title: `${glimpseShow.name} · ${glimpseTitle}`,
+                      subtitle: latestGlimpseEpisode?.title ?? glimpseShow.tagline,
                       orientation: "landscape",
-                      externalUrl: glimpseShow.channelUrl,
+                      externalUrl:
+                        latestGlimpseEpisode?.youtubeUrl ?? glimpseShow.channelUrl,
                     })
                   }
                   aria-label={`Open ${glimpseShow.name} fullscreen player`}
@@ -279,7 +297,7 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
                 </button>
               </div>
 
-              {/* Podcast Studio Preview Frame / Instant Player */}
+              {/* Podcast Studio Preview Frame / Instant Latest Player */}
               <div
                 className={`relative w-full overflow-hidden rounded-xl border border-white/15 bg-black ${
                   inlinePreviewPlaying
@@ -289,18 +307,19 @@ export function HeroSection({ onBookClick, onPlayMedia }: HeroSectionProps) {
               >
                 {inlinePreviewPlaying ? (
                   <YouTubeEmbedFrame
-                    key={glimpseShow.featuredVideoId}
-                    youtubeId={glimpseShow.featuredVideoId}
-                    title={`${glimpseShow.name} podcast glimpse`}
-                    poster={glimpseShow.image}
+                    key={glimpseVideoId}
+                    youtubeId={glimpseVideoId}
+                    title={glimpseTitle}
+                    poster={glimpsePoster}
+                    fallbackPoster={glimpseShow.image}
                     onClose={() => setUserClosedGlimpse(true)}
                     compact
                   />
                 ) : (
                   <>
                     <img
-                      src={glimpseShow.image}
-                      alt={glimpseShow.imageAlt}
+                      src={glimpsePoster}
+                      alt={latestGlimpseEpisode?.title ?? glimpseShow.imageAlt}
                       width={1800}
                       height={1020}
                       className="h-full w-full object-cover transition duration-700 group-hover:scale-105"

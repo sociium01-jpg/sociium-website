@@ -52,8 +52,21 @@ export function PodcastShowcaseSection({
   const activeShow =
     PODCAST_SHOWS.find((s) => s.id === activeShowId) ?? PODCAST_SHOWS[0];
 
+  const latestShowEpisode = episodes.find(
+    (ep) => ep.show === activeShow.name
+  );
+  const featuredVideoId =
+    latestShowEpisode?.youtubeId ?? activeShow.featuredVideoId;
+  const featuredPoster = latestShowEpisode?.thumbnail ?? activeShow.image;
+  const featuredEpisodeTitle = latestShowEpisode
+    ? `${latestShowEpisode.guest} · ${latestShowEpisode.title}`
+    : `${activeShow.name} latest episode`;
+  const featuredExternalUrl =
+    latestShowEpisode?.youtubeUrl ??
+    `https://www.youtube.com/watch?v=${featuredVideoId}`;
+
   const inlineVideoId =
-    showcaseInView && !userClosedInline ? activeShow.featuredVideoId : null;
+    showcaseInView && !userClosedInline ? featuredVideoId : null;
 
   const filteredEpisodes =
     episodeFilter === "All"
@@ -246,23 +259,24 @@ export function PodcastShowcaseSection({
             }`}
           >
             <div className="grid grid-cols-1 md:grid-cols-[1.08fr_0.92fr] lg:grid-cols-[1.15fr_0.85fr]">
-              {/* Left Media Frame: Guaranteed explicit sizing + Auto-Starting 4K YouTubeEmbedFrame */}
+              {/* Left Media Frame: Guaranteed explicit sizing + Auto-Starting 4K Latest Episode */}
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-black sm:aspect-[16/9] md:aspect-auto md:h-full md:min-h-[420px] lg:min-h-[490px]">
-                {inlineVideoId === activeShow.featuredVideoId ? (
+                {inlineVideoId === featuredVideoId ? (
                   <YouTubeEmbedFrame
-                    key={activeShow.featuredVideoId}
-                    youtubeId={activeShow.featuredVideoId}
-                    title={`${activeShow.name} featured episode`}
-                    poster={activeShow.image}
+                    key={featuredVideoId}
+                    youtubeId={featuredVideoId}
+                    title={`Latest · ${featuredEpisodeTitle}`}
+                    poster={featuredPoster}
+                    fallbackPoster={activeShow.image}
                     onClose={() => setUserClosedInline(true)}
                     closeLabel="Close inline episode player"
                   />
                 ) : (
                   <>
                     <YouTubeThumbnail
-                      youtubeId={activeShow.featuredVideoId}
-                      initialSrc={activeShow.image}
-                      alt={activeShow.imageAlt}
+                      youtubeId={featuredVideoId}
+                      initialSrc={featuredPoster}
+                      alt={latestShowEpisode?.title ?? activeShow.imageAlt}
                       width={1800}
                       height={1020}
                       className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
@@ -277,14 +291,14 @@ export function PodcastShowcaseSection({
                         setShowcaseInView(true);
                         setUserClosedInline(false);
                       }}
-                      aria-label={`Play featured ${activeShow.name} episode inline`}
+                      aria-label={`Play latest ${activeShow.name} episode inline`}
                       className="app-tap group/play absolute inset-0 flex flex-col items-center justify-center gap-2.5"
                     >
                       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#030507] shadow-2xl transition duration-300 group-hover/play:scale-110 group-hover/play:bg-[#67c7f2]">
                         <Play className="ml-1 h-7 w-7 fill-current" aria-hidden="true" />
                       </span>
                       <span className="rounded-full border border-white/25 bg-[#030507]/85 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md">
-                        Play Featured Episode (4K)
+                        Play Latest Episode (4K)
                       </span>
                     </button>
                   </>
@@ -294,9 +308,14 @@ export function PodcastShowcaseSection({
               {/* Right Content + Live Analytics Panel */}
               <div className="flex flex-col justify-between p-4 sm:p-6 lg:p-9">
                 <div>
-                  <span className="inline-block rounded-md border border-[#149bdd]/45 bg-[#149bdd]/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#67c7f2] sm:text-xs">
-                    {activeShow.tag}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-block rounded-md border border-[#149bdd]/45 bg-[#149bdd]/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#67c7f2] sm:text-xs">
+                      {activeShow.tag}
+                    </span>
+                    <span className="inline-block rounded-md border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-300 sm:text-xs">
+                      Latest Episode
+                    </span>
+                  </div>
                   <h3 className="mt-3 font-display text-xl font-semibold leading-tight text-white sm:mt-4 sm:text-2xl lg:text-3xl">
                     {activeShow.tagline}
                   </h3>
@@ -336,11 +355,11 @@ export function PodcastShowcaseSection({
                     onClick={() =>
                       onPlayMedia({
                         kind: "youtube",
-                        youtubeId: activeShow.featuredVideoId,
-                        title: activeShow.name,
-                        subtitle: activeShow.audienceFocus,
+                        youtubeId: featuredVideoId,
+                        title: `${activeShow.name} · Latest Episode`,
+                        subtitle: featuredEpisodeTitle,
                         orientation: "landscape",
-                        externalUrl: `https://www.youtube.com/watch?v=${activeShow.featuredVideoId}`,
+                        externalUrl: featuredExternalUrl,
                       })
                     }
                     className="btn-slide btn-slide-dark app-tap min-h-[46px] flex-1 px-4 text-xs sm:flex-none sm:px-5 sm:text-sm"

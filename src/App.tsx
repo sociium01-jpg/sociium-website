@@ -77,6 +77,7 @@ export function App() {
       <main>
         {/* 1. Studio Hero */}
         <HeroSection
+          episodes={episodes}
           onBookClick={handleBookClick}
           onPlayMedia={setActiveMedia}
         />
